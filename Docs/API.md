@@ -9,32 +9,24 @@ ___
 ___
 ### Class Rules
 
-- Each component will have a parent class from which all the basic interface will be initialized, along with the default behavior of the component implemented to reduce boilerplate code.
-- Each design variant component will have its own class, which will inherit from the parent component class.
+- All component parent classes (`Button`, `Text`, etc.) extend `Components/Core/BaseComponent.js`, which provides shared DOM element creation, `fw-*` class composition, centralized `Identifiers` and `Css` attribute handling, managed event/timer cleanup (`destroy()`), and the base `ComponentReference` facade.
+- `UI.js` delegates component registration, shape registration (`registerShape`, `getShapes`), attribute schemas, `allowedShapes` policies, and creation through `Components/Core/Gateway.js` (`Gateway.defineComponent(...)`) so the public API stays decoupled from individual component imports.
+- Each design variant component will have its own class, which will inherit from its component parent class.
 - The parent class is the actual raw HTML component without any designs applied to it.
 - The child classes are the designs that are being applied to these components.
 ___
 ### Public Function
 
 Public functions are the exposed functions to the end user, by which the user can access the components and use them.<br> 
-<b>Return:</b><br>
-These components return three things:
-- Information Flag: To notify the success or failure of the component.
-- DOM Reference: Provides access to the generated DOM element so that developers can manipulate the component after initialization.
-- Info Message: Used in the case of a failure.
-``` javascript
-{
-    success: true,
-    element: ComponentReference,
-    message: "Component created successfully"
-}
-```
+<b>Return & Auto-Mount:</b><br>
+- On success, `Gateway` automatically appends the created component's DOM element to `document.body` and returns the `ComponentReference` facade directly (so `const b1 = UI.createButton('pizza', { content: 'Click Me' })` gives you the live reference with no intermediate checks or manual `appendChild`).
+- On failure, `Gateway` logs the formatted `ErrorHandler` message via `console.error(...)` and returns `null`.
 ___
 ### Internal Error Handling
 
 All functions must implement appropriate error handling and provide clear, meaningful error messages when an operation fails.
 
-A centralized Error Handling class must be implemented to standardize error creation, processing, and reporting across the framework.
+A centralized `ErrorHandler` class (`Components/Core/ErrorHandler.js`) standardizes error creation, processing, and reporting across the framework.
 
 Individual components should delegate common error-handling operations to this centralized implementation to minimize duplicated code.
 
