@@ -1,0 +1,192 @@
+@layer framework {
+  :root {
+    --fw-text-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --fw-text-font-size: clamp(1rem, 1rem + 0.25vw, 1.25rem);
+    --fw-text-font-weight: 400;
+    --fw-text-line-height: 1.5;
+    --fw-text-color: inherit;
+    --fw-text-transition-duration: 200ms;
+    --fw-text-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --fw-text-shimmer-duration: 2.4s;
+    --fw-text-caret-color: currentColor;
+  }
+
+  .fw-text {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    font-family: var(--fw-text-font-family);
+    font-size: var(--fw-text-font-size);
+    font-weight: var(--fw-text-font-weight);
+    line-height: var(--fw-text-line-height);
+    color: var(--fw-text-color);
+    transition:
+      transform var(--fw-text-transition-duration) var(--fw-text-transition-easing),
+      opacity var(--fw-text-transition-duration) var(--fw-text-transition-easing),
+      filter var(--fw-text-transition-duration) var(--fw-text-transition-easing);
+  }
+
+  p.fw-text,
+  h1.fw-text,
+  h2.fw-text,
+  h3.fw-text,
+  h4.fw-text,
+  h5.fw-text,
+  h6.fw-text {
+    display: block;
+  }
+
+  /* Truncation & multi-line clamp */
+  .fw-text--truncate {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fw-text--clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Gradient fill */
+  .fw-text--gradient {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Shimmer sweep */
+  .fw-text--shimmer {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-size: 220% 100%;
+    animation: fw-text-shimmer var(--fw-text-shimmer-duration) linear infinite;
+  }
+
+  @keyframes fw-text-shimmer {
+    0% {
+      background-position: 120% 50%;
+    }
+    100% {
+      background-position: -100% 50%;
+    }
+  }
+
+  /* Typewriter */
+  .fw-text--typewriter-caret::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background-color: var(--fw-text-caret-color);
+    animation: fw-text-caret-blink 0.85s steps(2, start) infinite;
+  }
+
+  .fw-text--typewriter-clip {
+    animation: fw-text-clip-reveal var(--fw-text-clip-duration, 1.8s)
+      steps(var(--fw-text-clip-steps, 20), end) forwards;
+  }
+
+  @keyframes fw-text-caret-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fw-text-clip-reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* GPU-only hover effects */
+  .fw-text--hover-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .fw-text--hover-scale:hover {
+    transform: scale(1.04);
+  }
+
+  .fw-text--hover-brighten:hover {
+    filter: brightness(1.15);
+  }
+
+  /* GPU-only entrance animations */
+  .fw-text--enter-fade {
+    animation: fw-text-enter-fade 360ms var(--fw-text-transition-easing) both;
+  }
+
+  .fw-text--enter-slide-up {
+    animation: fw-text-enter-slide-up 420ms var(--fw-text-transition-easing) both;
+  }
+
+  .fw-text--enter-pop {
+    animation: fw-text-enter-pop 380ms var(--fw-text-transition-easing) both;
+  }
+
+  @keyframes fw-text-enter-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fw-text-enter-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fw-text-enter-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fw-text,
+    .fw-text--shimmer,
+    .fw-text--typewriter-caret::after,
+    .fw-text--typewriter-clip,
+    .fw-text--enter-fade,
+    .fw-text--enter-slide-up,
+    .fw-text--enter-pop {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .fw-text--hover-lift:hover,
+    .fw-text--hover-scale:hover {
+      transform: none;
+    }
+  }
+}
