@@ -1,0 +1,15 @@
+@import '../../Shapes/shape.css';
+
+@layer framework {
+  .fw-btn--pizza {
+    overflow: visible;
+  }
+
+  .fw-btn--pizza:focus-visible {
+    outline: none;
+  }
+
+  .fw-btn--pizza:focus-visible .fw-btn__svg {
+    filter: drop-shadow(0 0 6px var(--fw-btn-focus-color));
+  }
+}

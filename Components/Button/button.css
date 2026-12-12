@@ -1,0 +1,144 @@
+@layer framework {
+  :root {
+    --fw-btn-min-width: 44px;
+    --fw-btn-min-height: 44px;
+    --fw-btn-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --fw-btn-font-size: clamp(0.95rem, 1rem, 1.125rem);
+    --fw-btn-font-weight: 600;
+    --fw-btn-focus-color: #38bdf8;
+    --fw-btn-disabled-opacity: 0.45;
+    --fw-btn-transition-fast: 150ms ease;
+  }
+
+  .fw-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--fw-btn-min-width);
+    min-height: var(--fw-btn-min-height);
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--fw-btn-font-family);
+    font-size: var(--fw-btn-font-size);
+    font-weight: var(--fw-btn-font-weight);
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    appearance: none;
+    will-change: transform;
+  }
+
+  .fw-btn:focus {
+    outline: none;
+  }
+
+  .fw-btn:focus-visible {
+    outline: 2px solid var(--fw-btn-focus-color);
+    outline-offset: 4px;
+  }
+
+  .fw-btn:disabled {
+    opacity: var(--fw-btn-disabled-opacity);
+    cursor: not-allowed;
+    pointer-events: auto;
+  }
+
+  .fw-btn__content {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px;
+    pointer-events: none;
+  }
+
+  .fw-btn__content > * {
+    pointer-events: none;
+  }
+
+  .fw-btn__icon[hidden],
+  .fw-btn__badge[hidden],
+  .fw-btn__spinner[hidden] {
+    display: none;
+  }
+
+  .fw-btn__label {
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .fw-btn__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .fw-btn__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.72em;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.22);
+    color: inherit;
+  }
+
+  .fw-btn__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: fw-btn-spin 700ms linear infinite;
+  }
+
+  .fw-btn__ripple-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .fw-btn__ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0.9;
+    pointer-events: none;
+    animation: fw-btn-ripple ease-out forwards;
+  }
+
+  @keyframes fw-btn-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes fw-btn-ripple {
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fw-btn__spinner {
+      animation: none;
+    }
+    .fw-btn__ripple {
+      display: none;
+    }
+  }
+}
