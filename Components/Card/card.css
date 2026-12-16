@@ -1,0 +1,122 @@
+@layer framework {
+  .fw-card {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: visible;
+    user-select: none;
+    will-change: transform;
+    outline: none;
+  }
+
+  .fw-card--interactive {
+    cursor: pointer;
+  }
+
+  .fw-card--disabled,
+  .fw-card--loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .fw-card:focus-visible {
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+  }
+
+  .fw-card__ripple-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .fw-card__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    gap: 10px;
+  }
+
+  .fw-card--layout-left-right .fw-card__content {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .fw-card--layout-right-left .fw-card__content {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+
+  .fw-card--layout-ballot .fw-card__content {
+    display: grid;
+    grid-template-areas:
+      'top top top'
+      'left center right'
+      'bottom bottom bottom';
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .fw-card__slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .fw-card__slot--top {
+    grid-area: top;
+  }
+
+  .fw-card__slot--left {
+    grid-area: left;
+  }
+
+  .fw-card__slot--center {
+    grid-area: center;
+    flex-direction: column;
+  }
+
+  .fw-card__slot--right {
+    grid-area: right;
+  }
+
+  .fw-card__slot--bottom {
+    grid-area: bottom;
+  }
+
+  .fw-card__body {
+    display: flex;
+    flex-direction: inherit;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    flex-wrap: wrap;
+  }
+
+  .fw-card__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: fw-card-spin 0.7s linear infinite;
+  }
+
+  @keyframes fw-card-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
