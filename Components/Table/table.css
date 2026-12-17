@@ -1,0 +1,83 @@
+@layer framework {
+  .fw-table {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: inherit;
+    overflow: visible;
+  }
+
+  .fw-table__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    gap: 8px;
+  }
+
+  .fw-table__caption {
+    font-weight: 600;
+    font-size: 0.95em;
+    text-align: left;
+    padding: 4px 2px;
+  }
+
+  .fw-table__grid {
+    display: grid;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .fw-table__row {
+    display: contents;
+  }
+
+  .fw-table__cell,
+  .fw-table__header-cell {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .fw-table__header-cell {
+    font-weight: 600;
+  }
+
+  .fw-table--bordered .fw-table__cell,
+  .fw-table--bordered .fw-table__header-cell {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+
+  .fw-table--striped .fw-table__cell--even-row {
+    background-color: rgba(148, 163, 184, 0.08);
+  }
+
+  .fw-table--hoverable .fw-table__cell:hover {
+    background-color: rgba(56, 189, 248, 0.1);
+  }
+
+  .fw-table--compact .fw-table__cell,
+  .fw-table--compact .fw-table__header-cell {
+    padding: 4px 8px;
+    font-size: 0.875em;
+  }
+
+  .fw-table__empty {
+    padding: 16px;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .fw-table--native {
+    display: table;
+    border-collapse: collapse;
+  }
+}
