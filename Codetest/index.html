@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI Framework — PizzaButton Production Showcase</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 32px 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      align-items: center;
+      justify-content: center;
+      max-width: 1080px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-caption {
+      font-size: 13px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .controls button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .custom-override {
+      color: #fde047;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body class="dark">
+  <h1>UI.createButton('pizza', attributes)</h1>
+  <div class="grid" id="demo"></div>
+  <div class="controls">
+    <button id="btn-live-update" type="button">Mutate 1st Button Live</button>
+    <button id="btn-toggle-loading" type="button">Toggle 1st Loading</button>
+  </div>
+
+  <script type="module">
+    import { UI } from '../UI.js';
+
+    const demo = document.getElementById('demo');
+
+    function addCard(labelText, result) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      if (result.success) {
+        card.appendChild(result.element.getElement());
+      } else {
+        const err = document.createElement('pre');
+        err.textContent = result.message;
+        card.appendChild(err);
+      }
+      const caption = document.createElement('span');
+      caption.className = 'card-caption';
+      caption.textContent = labelText;
+      card.appendChild(caption);
+      demo.appendChild(card);
+    }
+
+    const b1 = UI.createButton('pizza', {
+      content: 'Default Slice',
+      behaviour: { ripple: true },
+      events: {
+        click: () => b1.element.setText('Clicked!'),
+      },
+    });
+    addCard('Default + Ripple', b1);
+
+    const b2 = UI.createButton('pizza', {
+      content: { text: '3D + Dashed', icon: '🍕', badge: 'HOT' },
+      dimensions: { width: 195, height: 86 },
+      shape: { cornerRadius: [14, 14, 6], arcDepth: 0.24, morphOnHover: true },
+      fill: { color: '#1e293b', bevel: true },
+      stroke: {
+        colors: ['#f43f5e', '#38bdf8', '#22c55e'],
+        widths: [3, 4, 2],
+        dashArray: ['8 4', '', '8 4'],
+        marchingAnts: true,
+        glow: '0 0 8px rgba(56, 189, 248, 0.55)',
+      },
+      behaviour: { tilt3d: true, hoverPull: false, ripple: true },
+    });
+    addCard('3D Tilt + Dashed + Morph + Icon/Badge', b2);
+
+    const b3 = UI.createButton('pizza', {
+      content: 'Shimmer + Spotlight',
+      dimensions: { width: 200, height: 88 },
+      shape: { cornerRadius: 14 },
+      fill: {
+        type: 'radial',
+        glass: true,
+        shimmer: { trigger: 'always' },
+        spotlight: true,
+        pattern: { type: 'dots', color: 'rgba(255,255,255,0.18)', size: 10 },
+        stops: [
+          { offset: '0%', color: 'rgba(236, 72, 153, 0.85)' },
+          { offset: '100%', color: 'rgba(139, 92, 246, 0.85)' },
+        ],
+      },
+      stroke: {
+        colors: ['#fbcfe8', '#ffffff', '#ddd6fe'],
+        widths: [2, 2.5, 2],
+      },
+      shadow: '0 6px 18px rgba(236, 72, 153, 0.55)',
+    });
+    addCard('Radial + Glass + Shimmer + Pattern', b3);
+
+    const b4 = UI.createButton('pizza', {
+      content: 'Toggle Me',
+      toggle: true,
+      className: 'custom-override',
+      dimensions: { width: 170, height: 78 },
+      shape: { cornerRadius: 8, angle: 180, rotateText: false },
+      fill: '#0ea5e9',
+      stroke: { colors: ['#bae6fd', '#ffffff', '#bae6fd'] },
+      states: {
+        hover: { fill: '#0284c7' },
+        selected: { fill: '#16a34a', stroke: { colors: ['#bbf7d0', '#ffffff', '#bbf7d0'] } },
+      },
+      shadow: '0 4px 12px rgba(14, 165, 233, 0.45)',
+    });
+    addCard('Flipped 180° + Toggle State Overrides', b4);
+
+    const b5 = UI.createButton('pizza', {
+      content: 'Disabled',
+      disabled: true,
+      dimensions: { width: 140, height: 64 },
+      fill: '#475569',
+    });
+    addCard('Disabled State', b5);
+
+    document.getElementById('btn-live-update').addEventListener('click', () => {
+      if (!b1.success) return;
+      b1.element.setFill('#10b981');
+      b1.element.setStroke({ colors: ['#fef08a', '#ffffff', '#86efac'], widths: [3, 2, 3] });
+      b1.element.setShape({ cornerRadius: 16, angle: 12 });
+      b1.element.setText('Live Updated!');
+    });
+
+    let loading = false;
+    document.getElementById('btn-toggle-loading').addEventListener('click', () => {
+      if (!b1.success) return;
+      loading = !loading;
+      b1.element.setLoading(loading);
+    });
+  </script>
+</body>
+</html>
