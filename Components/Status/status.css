@@ -1,0 +1,69 @@
+@layer framework {
+  .fw-progress,
+  .fw-meter {
+    display: inline-block;
+    width: 100%;
+    height: 12px;
+    box-sizing: border-box;
+  }
+
+  .fw-progress-host,
+  .fw-meter-host {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .fw-progress__content,
+  .fw-meter__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .fw-progress-host .fw-progress,
+  .fw-meter-host .fw-meter {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fw-progress__track,
+  .fw-meter__track {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+  }
+
+  .fw-progress__bar,
+  .fw-meter__bar {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: #38bdf8;
+    transition: width 180ms ease;
+  }
+
+  .fw-meter__bar--optimum {
+    background: #22c55e;
+  }
+
+  .fw-meter__bar--suboptimum {
+    background: #f59e0b;
+  }
+
+  .fw-meter__bar--critical {
+    background: #ef4444;
+  }
+}
