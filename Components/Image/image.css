@@ -1,0 +1,39 @@
+@layer framework {
+  .fw-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    object-fit: cover;
+    transition: transform 200ms ease, filter 150ms ease, opacity 150ms ease;
+  }
+
+  .fw-image-host {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: visible;
+    max-width: 100%;
+    transition: transform 200ms ease, filter 150ms ease, opacity 150ms ease;
+  }
+
+  .fw-image__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .fw-image__content > .fw-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
