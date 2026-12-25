@@ -1,0 +1,108 @@
+@layer framework {
+  .fw-input {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: inherit;
+    overflow: visible;
+    cursor: text;
+    user-select: none;
+  }
+
+  .fw-input .fw-shape__fill {
+    cursor: text;
+  }
+
+  .fw-input__ripple-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .fw-input__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    pointer-events: auto;
+  }
+
+  .fw-input__label {
+    font-size: 0.85em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .fw-input__prefix,
+  .fw-input__suffix {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .fw-input__field {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    pointer-events: auto;
+  }
+
+  .fw-input--focused.fw-shape--svg,
+  .fw-input--focused .fw-shape__svg {
+    filter: drop-shadow(0 0 5px var(--fw-input-focus-color, #38bdf8));
+  }
+
+  .fw-input--focused.fw-shape--css,
+  .fw-input--focused:not(.fw-shape--svg) {
+    box-shadow: 0 0 0 2px var(--fw-input-focus-color, #38bdf8);
+  }
+
+  [data-theme='dark'] .fw-input__field,
+  .dark .fw-input__field {
+    color-scheme: dark;
+  }
+
+  .fw-input__field[type='checkbox'],
+  .fw-input__field[type='radio'] {
+    flex: 0 0 auto;
+    width: auto;
+    cursor: pointer;
+  }
+
+  .fw-input--no-box {
+    cursor: pointer;
+  }
+
+  .fw-input--no-box .fw-input__field {
+    display: none;
+  }
+
+  .fw-input--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .fw-input--disabled .fw-input__field {
+    cursor: not-allowed;
+  }
+}
