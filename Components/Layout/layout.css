@@ -1,0 +1,24 @@
+@layer framework {
+  .fw-layout {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .fw-row {
+    flex-direction: row;
+  }
+
+  .fw-row--reverse {
+    flex-direction: row-reverse;
+  }
+
+  .fw-column {
+    flex-direction: column;
+  }
+
+  .fw-column--reverse {
+    flex-direction: column-reverse;
+  }
+}
