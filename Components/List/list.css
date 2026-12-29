@@ -1,0 +1,122 @@
+@layer framework {
+  .fw-list-host {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: visible;
+    font-family: inherit;
+    color: inherit;
+  }
+
+  .fw-list__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .fw-list--shaped > .fw-list__content {
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .fw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0 0 0 1.25em;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: inherit;
+  }
+
+  .fw-list--shaped .fw-list {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100%;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .fw-list--shaped .fw-list,
+  .fw-list--horizontal,
+  .fw-list--grid {
+    padding-left: 0;
+    list-style-position: inside;
+  }
+
+  .fw-list--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .fw-list--grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .fw-list__item {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+    overflow-wrap: break-word;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .fw-list__item > .fw-content-text,
+  .fw-list__item > .fw-content-group > .fw-content-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fw-list--hoverable .fw-list__item:hover {
+    background-color: rgba(56, 189, 248, 0.12);
+  }
+
+  .fw-list--divided .fw-list__item + .fw-list__item {
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    padding-top: 6px;
+  }
+
+  .fw-list--horizontal.fw-list--divided .fw-list__item + .fw-list__item {
+    border-top: none;
+    padding-top: 0;
+    border-left: 1px solid rgba(148, 163, 184, 0.25);
+    padding-left: 10px;
+  }
+
+  .fw-list--grid.fw-list--divided .fw-list__item {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding-bottom: 6px;
+  }
+
+  .fw-list--grid.fw-list--divided .fw-list__item + .fw-list__item {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .fw-list--compact .fw-list__item {
+    padding: 2px 4px;
+    font-size: 0.92em;
+  }
+
+  .fw-list__empty {
+    opacity: 0.7;
+    font-style: italic;
+    padding: 6px 4px;
+  }
+}
