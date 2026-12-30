@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Group 3 Visual &amp; Functional Audit (Table, List, Row, Column)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --audit-bg: #f8fafc;
+      --audit-surface: #ffffff;
+      --audit-border: #e2e8f0;
+      --audit-text: #0f172a;
+      --audit-muted: #475569;
+      --audit-accent: #2563eb;
+      --audit-badge-bg: #eff6ff;
+      --audit-badge-fg: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      --audit-bg: #0f172a;
+      --audit-surface: #1e293b;
+      --audit-border: #334155;
+      --audit-text: #f8fafc;
+      --audit-muted: #94a3b8;
+      --audit-accent: #38bdf8;
+      --audit-badge-bg: #0c4a6e;
+      --audit-badge-fg: #bae6fd;
+    }
+
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      background-color: var(--audit-bg);
+      color: var(--audit-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: clamp(10px, 2.5vw, 24px);
+    }
+
+    .audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .audit-header__title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .audit-header__subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--audit-muted);
+    }
+
+    .audit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .audit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      color: var(--audit-text);
+      cursor: pointer;
+    }
+
+    .audit-btn--active {
+      border-color: var(--audit-accent);
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+    }
+
+    .audit-batch {
+      margin-bottom: 28px;
+      min-width: 0;
+    }
+
+    .audit-batch__heading {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .audit-subhead {
+      margin: 18px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-card {
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 10px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .audit-card--wide {
+      grid-column: 1 / -1;
+    }
+
+    .audit-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--audit-border);
+      font-size: 0.78rem;
+      color: var(--audit-muted);
+      min-width: 0;
+    }
+
+    .audit-card__label {
+      font-weight: 600;
+      color: var(--audit-text);
+      word-break: break-word;
+    }
+
+    .audit-card__tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .audit-stage {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 90px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-stage--roomy {
+      padding: 28px;
+      min-height: 140px;
+    }
+
+    .audit-stage--col {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .audit-note {
+      font-size: 0.75rem;
+      color: var(--audit-muted);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    /* Native table fallback visual clarity inside harness */
+    #legacy-table th,
+    #legacy-table td {
+      padding: 8px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      text-align: left;
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Group 3 Audit Harness (Table, List, Row, Column)</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="A" href="?batch=A">Batch A (Table)</a>
+      <a class="audit-btn" data-batch-link="B" href="?batch=B">Batch B (List)</a>
+      <a class="audit-btn" data-batch-link="C" href="?batch=C">Batch C (Row &amp; Column)</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const rawBatch = (params.get('batch') || 'all').toUpperCase();
+    const activeBatch = ['A', 'B', 'C'].includes(rawBatch) ? rawBatch : 'all';
+    const rawTheme = (params.get('theme') || 'light').toLowerCase();
+    const initialTheme = rawTheme === 'dark' ? 'dark' : 'light';
+
+    // Apply theme BEFORE constructing any components
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.classList.toggle('dark', initialTheme === 'dark');
+
+    // Sync header controls
+    document.querySelectorAll('[data-batch-link]').forEach((a) => {
+      const b = a.getAttribute('data-batch-link');
+      a.href = `?batch=${b}&theme=${initialTheme}`;
+      if (b === activeBatch) a.classList.add('audit-btn--active');
+    });
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    function syncThemeBtn() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      themeBtn.textContent = cur === 'dark' ? 'Theme: Dark (Switch)' : 'Theme: Light (Switch)';
+      document.querySelectorAll('[data-batch-link]').forEach((a) => {
+        const b = a.getAttribute('data-batch-link');
+        a.href = `?batch=${b}&theme=${cur}`;
+      });
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.body.classList.toggle('dark', next === 'dark');
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('theme', next);
+      window.history.replaceState({}, '', nextUrl.toString());
+      syncThemeBtn();
+    });
+
+    // Install error & warning capture BEFORE loading UI.js / creating components
+    const auditErrors = [];
+    const probeErrors = [];
+    let inNegativeProbe = false;
+
+    const origError = console.error.bind(console);
+    const origWarn = console.warn.bind(console);
+
+    console.error = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.error', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.error', message: msg });
+      }
+      origError(...args);
+    };
+
+    console.warn = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.warn', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.warn', message: msg });
+      }
+      origWarn(...args);
+    };
+
+    window.addEventListener('error', (event) => {
+      const msg = event?.message || String(event);
+      auditErrors.push({
+        type: msg.includes('ResizeObserver') ? 'ResizeObserver' : 'window.error',
+        message: msg,
+      });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      auditErrors.push({
+        type: 'unhandledrejection',
+        message: String(event?.reason || event),
+      });
+    });
+
+    import { UI } from '../UI.js';
+    import { Table } from '../Components/Core/Gateway.js';
+
+    const root = document.getElementById('audit-root');
+    const trackedComponents = [];
+    const trackedLists = [];
+    const adoptionChecks = {};
+    const mutationChecks = {};
+    const liveMutationFns = [];
+
+    // Deterministic inline SVG data URIs (offline-safe)
+    const SVG_AVATAR_1X1 =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+          '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="120" height="120" fill="url(#g1)"/>' +
+          '<circle cx="60" cy="46" r="22" fill="#f8fafc"/>' +
+          '<path d="M24 106c6-20 22-30 36-30s30 10 36 30" fill="#f8fafc"/>' +
+        '</svg>'
+      );
+
+    const SVG_LANDSCAPE_2X1 =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">' +
+          '<rect width="240" height="120" fill="#0ea5e9"/>' +
+          '<circle cx="54" cy="36" r="16" fill="#fde047"/>' +
+          '<polygon points="0,120 80,55 150,120" fill="#1e293b"/>' +
+          '<polygon points="100,120 175,45 240,120" fill="#334155"/>' +
+        '</svg>'
+      );
+
+    function createBatchSection(id, title) {
+      const sec = document.createElement('section');
+      sec.className = 'audit-batch';
+      sec.id = id;
+      const h = document.createElement('h2');
+      h.className = 'audit-batch__heading';
+      h.textContent = title;
+      sec.appendChild(h);
+      root.appendChild(sec);
+      return sec;
+    }
+
+    function createSubGrid(parent, subTitle) {
+      const h = document.createElement('h3');
+      h.className = 'audit-subhead';
+      h.textContent = subTitle;
+      parent.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function createSampleCard(grid, label, tagText = '', opts = {}) {
+      const card = document.createElement('div');
+      card.className = `audit-card${opts.wide ? ' audit-card--wide' : ''}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-card__meta';
+      const lbl = document.createElement('span');
+      lbl.className = 'audit-card__label';
+      lbl.textContent = label;
+      meta.appendChild(lbl);
+
+      if (tagText) {
+        const tag = document.createElement('span');
+        tag.className = 'audit-card__tag';
+        tag.textContent = tagText;
+        meta.appendChild(tag);
+      }
+
+      const stage = document.createElement('div');
+      stage.className = `audit-stage${opts.roomy ? ' audit-stage--roomy' : ''}${opts.col ? ' audit-stage--col' : ''}`;
+
+      card.appendChild(meta);
+      card.appendChild(stage);
+      grid.appendChild(card);
+      return { card, stage };
+    }
+
+    function mountToStage(stage, elOrRef) {
+      if (!elOrRef) return null;
+      const el = typeof elOrRef.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (el instanceof Node) stage.appendChild(el);
+      return el;
+    }
+
+    function trackComponent(id, component, variant, elOrRef, extra = {}) {
+      const el = typeof elOrRef?.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (!el) return null;
+      el.setAttribute('data-audit-id', id);
+      trackedComponents.push({
+        id,
+        component,
+        variant,
+        el,
+        ref: typeof elOrRef?.getElement === 'function' ? elOrRef : null,
+        ...extra,
+      });
+      return el;
+    }
+
+    function trackList(id, variant, elOrRef) {
+      const el = typeof elOrRef?.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (!el) return;
+      const listEl = typeof elOrRef?.getListElement === 'function'
+        ? elOrRef.getListElement()
+        : el.tagName === 'UL' || el.tagName === 'OL'
+          ? el
+          : el.querySelector('ul, ol');
+      if (listEl) {
+        trackedLists.push({ id, variant, hostEl: el, listEl });
+      }
+    }
+
+    function roundRect(r) {
+      if (!r) return null;
+      return {
+        x: Number(r.x.toFixed(2)),
+        y: Number(r.y.toFixed(2)),
+        width: Number(r.width.toFixed(2)),
+        height: Number(r.height.toFixed(2)),
+        left: Number(r.left.toFixed(2)),
+        right: Number(r.right.toFixed(2)),
+        top: Number(r.top.toFixed(2)),
+        bottom: Number(r.bottom.toFixed(2)),
+      };
+    }
+
+    function snapSurface(el) {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const svg = el.querySelector(':scope > svg.fw-shape__svg');
+      const sr = svg ? svg.getBoundingClientRect() : null;
+      const content = el.querySelector(':scope > .fw-table__content, :scope > .fw-list__content');
+      const cr = content ? content.getBoundingClientRect() : null;
+      return {
+        hostRect: roundRect(r),
+        svgRect: roundRect(sr),
+        contentRect: roundRect(cr),
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      };
+    }
+
+    const themeSurfaceFill = initialTheme === 'dark' ? '#1e293b' : '#ffffff';
+    const themeAltFill = initialTheme === 'dark' ? '#0f172a' : '#f1f5f9';
+    const themeAccentStroke = initialTheme === 'dark' ? '#38bdf8' : '#2563eb';
+
+    // =========================================================================
+    // BATCH A — TABLE & SHAPEDTABLE
+    // =========================================================================
+    function renderBatchA() {
+      const sec = createBatchSection(
+        'batch-A',
+        'Batch A — Table & ShapedTable (Raw, Adopted, Shapes, Multi-Column, Nested Cells, Empty & Live Mutations)'
+      );
+
+      // A1: Raw Table (from Gateway.js) & Adopted native <table id="legacy-table">
+      const gridCore = createSubGrid(sec, 'A1. Raw Table (Gateway) & Adopted Native <table id="legacy-table">');
+      {
+        const { stage } = createSampleCard(gridCore, 'Raw Table (striped, bordered, hoverable, compact)', 'Raw Table', { col: true });
+        const rawTbl = new Table({
+          caption: 'Raw Table Telemetry',
+          headers: ['Node', 'Region', 'Latency'],
+          data: [
+            ['node-01', 'us-east', '12ms'],
+            ['node-02', 'eu-west', '28ms'],
+            ['node-03', 'ap-south', '41ms'],
+          ],
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          compact: true,
+        });
+        rawTbl.validateAndRender();
+        const rawRef = rawTbl.getReference();
+        const el = mountToStage(stage, rawRef);
+        trackComponent('A1-raw-table', 'Table', 'raw', rawRef, { hoverTargetSelector: '.fw-table__cell' });
+        if (el) el.setAttribute('data-hover-sample', 'A1-raw-table');
+      }
+
+      {
+        const { stage } = createSampleCard(gridCore, 'Adopted Native <table id="legacy-table">', 'Adopted', { col: true });
+        const legacy = document.createElement('table');
+        legacy.id = 'legacy-table';
+        legacy.innerHTML =
+          '<caption>Legacy HTML Table</caption>' +
+          '<thead><tr><th>Service</th><th>Owner</th><th>Status</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td>Auth API</td><td>Platform</td><td>Healthy</td></tr>' +
+            '<tr><td>Billing</td><td>Payments</td><td>Degraded</td></tr>' +
+            '<tr><td>Search</td><td>Core</td><td>Healthy</td></tr>' +
+          '</tbody>';
+        stage.appendChild(legacy);
+
+        const adoptedRef = UI.createTable('rectangle', {
+          element: '#legacy-table',
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          reference: false,
+        });
+        adoptionChecks.legacyTable = {
+          count: document.querySelectorAll('#legacy-table').length,
+          sameNode: adoptedRef?.getElement?.() === legacy,
+          tagName: legacy.tagName,
+          hasNativeClass: legacy.classList.contains('fw-table--native'),
+          rowCount: adoptedRef?.getRowCount?.() ?? null,
+          preservedFirstHeader: legacy.querySelector('thead th')?.textContent ?? null,
+        };
+        trackComponent('A1-adopted-legacy-table', 'Table', 'adopted-native', adoptedRef);
+      }
+
+      // A2: ShapedTable variants (rectangle, pill, hexagon) with stroke, shadow, caption, striped, bordered, hoverable, compact
+      const gridShaped = createSubGrid(sec, 'A2. ShapedTable Variants (rectangle, pill, hexagon) with Stroke, Shadow & States');
+      const tableShapes = [
+        {
+          id: 'A2-shaped-rectangle',
+          shape: 'rectangle',
+          label: 'ShapedTable rectangle (striped, bordered, hoverable)',
+          attrs: {
+            caption: 'Cluster Nodes',
+            headers: ['Service', 'State', 'CPU'],
+            data: [
+              ['gateway-a', 'Running', '24%'],
+              ['worker-b', 'Idle', '4%'],
+              ['cache-c', 'Running', '61%'],
+            ],
+            fill: themeSurfaceFill,
+            stroke: { colors: themeAccentStroke, widths: 2 },
+            shadow: '0 6px 16px rgba(15, 23, 42, 0.16)',
+            striped: true,
+            bordered: true,
+            hoverable: true,
+            dimensions: { width: '100%', height: 'auto' },
+          },
+        },
+        {
+          id: 'A2-shaped-pill',
+          shape: 'pill',
+          label: 'ShapedTable pill (compact, bordered, shadow)',
+          attrs: {
+            caption: 'Pill Metrics',
+            headers: ['Metric', 'Value', 'Delta'],
+            data: [
+              ['P95', '18ms', '-2ms'],
+              ['RPS', '4.2k', '+8%'],
+            ],
+            fill: themeSurfaceFill,
+            stroke: { colors: '#8b5cf6', widths: 3 },
+            shadow: '0 6px 16px rgba(139, 92, 246, 0.22)',
+            striped: true,
+            bordered: true,
+            hoverable: true,
+            compact: true,
+            dimensions: { width: 320, height: 170 },
+          },
+        },
+        {
+          id: 'A2-shaped-hexagon',
+          shape: 'hexagon',
+          label: 'ShapedTable hexagon (stroke, shadow, caption)',
+          attrs: {
+            caption: 'Hexagon Matrix',
+            headers: ['Key', 'Mode', 'Load'],
+            data: [
+              ['H1', 'Sync', '18%'],
+              ['H2', 'Async', '42%'],
+            ],
+            fill: themeSurfaceFill,
+            stroke: { colors: '#10b981', widths: 3 },
+            shadow: '0 6px 16px rgba(16, 185, 129, 0.22)',
+            striped: true,
+            bordered: true,
+            hoverable: true,
+            dimensions: { width: 320, height: 210 },
+          },
+        },
+      ];
+
+      for (const spec of tableShapes) {
+        const { stage } = createSampleCard(gridShaped, spec.label, spec.shape, { roomy: true, col: true });
+        const ref = UI.createTable(spec.shape, { ...spec.attrs, reference: false });
+        mountToStage(stage, ref);
+        trackComponent(spec.id, 'ShapedTable', spec.shape, ref);
+      }
+
+      // A3: Multi-column table (5 columns) with long cell text + Nested component cells + Empty table
+      const gridRich = createSubGrid(sec, 'A3. Multi-Column Long Text, Nested Component Cells (button/link/image) & Empty Table');
+      {
+        const { stage } = createSampleCard(
+          gridRich,
+          '5-Column ShapedTable (rectangle) with Long Wrapping Text',
+          '5-col long',
+          { col: true, wide: true }
+        );
+        const ref = UI.createTable('rectangle', {
+          caption: 'Multi-Column Deployment Audit Log',
+          headers: ['Deployment ID', 'Environment', 'Summary Description', 'Owner Team', 'Verification Status'],
+          data: [
+            [
+              'deploy-2026-12-17-alpha',
+              'Production-EU-Central',
+              'Rolling blue/green rollout with zero-downtime health probe verification across edge nodes.',
+              'Core Infrastructure & Reliability',
+              'Verified OK',
+            ],
+            [
+              'deploy-2026-12-17-beta',
+              'Staging-US-West',
+              'LongUnbrokenIdentifierToken_ThatTestsWordBreakBehaviorInsideNarrowGridColumns_20261217',
+              'Data Pipeline Ops',
+              'Pending QA',
+            ],
+          ],
+          fill: themeSurfaceFill,
+          stroke: { colors: themeAccentStroke, widths: 2 },
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          dimensions: { width: '100%', height: 'auto' },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-multicolumn-long', 'ShapedTable', 'rectangle-5col', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(
+          gridRich,
+          'Nested Component Cells (Button, Link, Circle Image)',
+          'Nested Cells',
+          { col: true, wide: true }
+        );
+        const ref = UI.createTable('rectangle', {
+          caption: 'Team Directory & Actions',
+          headers: ['Avatar', 'Member', 'Profile Link', 'Action'],
+          data: [
+            [
+              {
+                component: 'image',
+                variant: 'circle',
+                src: SVG_AVATAR_1X1,
+                alt: 'Ada Lovelace',
+                dimensions: { width: 36, height: 36 },
+              },
+              'Ada Lovelace',
+              {
+                component: 'link',
+                variant: 'default',
+                href: '#row-1',
+                content: 'Details',
+              },
+              {
+                component: 'button',
+                variant: 'pill',
+                content: 'Edit',
+                dimensions: { width: 72, height: 36 },
+              },
+            ],
+            [
+              {
+                component: 'image',
+                variant: 'circle',
+                src: SVG_AVATAR_1X1,
+                alt: 'Grace Hopper',
+                dimensions: { width: 36, height: 36 },
+              },
+              'Grace Hopper',
+              {
+                component: 'link',
+                variant: 'default',
+                href: '#row-2',
+                content: 'Inspect Logs',
+              },
+              {
+                component: 'button',
+                variant: 'pill',
+                content: 'Edit',
+                dimensions: { width: 72, height: 36 },
+              },
+            ],
+          ],
+          fill: themeSurfaceFill,
+          stroke: { colors: themeAccentStroke, widths: 2 },
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          dimensions: { width: '100%', height: 'auto' },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-nested-cells', 'ShapedTable', 'nested-cells', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridRich, 'Empty ShapedTable (emptyText: "No records found")', 'Empty', { col: true });
+        const ref = UI.createTable('rectangle', {
+          caption: 'Empty Result Set',
+          headers: ['ID', 'Name', 'Status'],
+          data: [],
+          emptyText: 'No records found',
+          fill: themeSurfaceFill,
+          stroke: { colors: themeAccentStroke, widths: 2 },
+          bordered: true,
+          dimensions: { width: '100%', height: 'auto' },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-empty-table', 'ShapedTable', 'empty', ref);
+      }
+
+      // A4: Live mutations probe on ShapedTable
+      const gridMut = createSubGrid(sec, 'A4. Live Mutation Probe (appendRow, deleteRow, appendColumn, setCell, setFill, setStroke)');
+      {
+        const { stage } = createSampleCard(
+          gridMut,
+          'ShapedTable Live Mutations (click button or call window.__AUDIT__.runLiveMutations())',
+          'Live Probe',
+          { roomy: true, col: true, wide: true }
+        );
+        const mutRef = UI.createTable('rectangle', {
+          caption: 'Mutable Inventory Table',
+          headers: ['SKU', 'Item'],
+          data: [
+            ['A-100', 'Sensor'],
+            ['B-200', 'Relay'],
+            ['C-300', 'Router'],
+          ],
+          fill: themeSurfaceFill,
+          stroke: { dashArray: '6 4', colors: themeAccentStroke, widths: 2 },
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          dimensions: { width: '100%', height: 'auto' },
+          reference: false,
+        });
+        const mutEl = mountToStage(stage, mutRef);
+        trackComponent('A4-mutable-table', 'ShapedTable', 'mutable', mutRef);
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.id = 'A4-mutation-note';
+        stage.appendChild(note);
+
+        let mutated = false;
+        const preSnap = snapSurface(mutEl);
+        mutationChecks.table = {
+          mutated: false,
+          pre: preSnap,
+          post: null,
+          rowCountBefore: mutRef.getRowCount(),
+          colCountBefore: mutRef.getColumnCount(),
+        };
+
+        const runTableMutation = () => {
+          if (mutated) return mutationChecks.table;
+          mutated = true;
+          const before = snapSurface(mutEl);
+          mutRef.appendRow(['D-400', 'Switch']);
+          mutRef.deleteRow(1);
+          mutRef.appendColumn(['In Stock', 'Low', 'Ordered'], 'Stock');
+          mutRef.setCell(0, 1, 'Optical Sensor v2');
+          mutRef.setFill(themeAltFill);
+          mutRef.setStroke({ dashArray: '6 4', colors: '#f59e0b', widths: 3 });
+
+          const after = snapSurface(mutEl);
+          mutationChecks.table = {
+            mutated: true,
+            pre: before,
+            post: after,
+            rowCountBefore: 3,
+            rowCountAfter: mutRef.getRowCount(),
+            colCountBefore: 2,
+            colCountAfter: mutRef.getColumnCount(),
+            heightDelta: Number(((after?.hostRect?.height || 0) - (before?.hostRect?.height || 0)).toFixed(2)),
+            svgHeightDelta: Number(((after?.svgRect?.height || 0) - (before?.svgRect?.height || 0)).toFixed(2)),
+            svgWidthDelta: Number(((after?.svgRect?.width || 0) - (before?.svgRect?.width || 0)).toFixed(2)),
+            cell0_1Text: mutRef.getCell(0, 1)?.textContent ?? null,
+          };
+          note.textContent =
+            `Pre: ${before?.hostRect?.width}x${before?.hostRect?.height} (SVG ${before?.svgRect?.width}x${before?.svgRect?.height}) -> ` +
+            `Post: ${after?.hostRect?.width}x${after?.hostRect?.height} (SVG ${after?.svgRect?.width}x${after?.svgRect?.height}) | ` +
+            `Rows ${mutationChecks.table.rowCountAfter}, Cols ${mutationChecks.table.colCountAfter}`;
+          return mutationChecks.table;
+        };
+
+        note.textContent = `Pre-mutation: ${preSnap?.hostRect?.width}x${preSnap?.hostRect?.height} (SVG ${preSnap?.svgRect?.width}x${preSnap?.svgRect?.height})`;
+        liveMutationFns.push(runTableMutation);
+      }
+    }
+
+    // =========================================================================
+    // BATCH B — LIST & SHAPEDLIST
+    // =========================================================================
+    function renderBatchB() {
+      const sec = createBatchSection(
+        'batch-B',
+        'Batch B — List & ShapedList (Raw ul/ol, Adopted, Layouts, Declarative/Shaped Items, fitToContainer & Live Mutations)'
+      );
+
+      // B1: Raw <ul>, <ol> (type='A', start=3, reversed, custom marker), and adopted <ul id="adopted-list">
+      const gridRaw = createSubGrid(sec, 'B1. Raw <ul>, <ol> (type="A", start:3, reversed, marker) & Adopted <ul id="adopted-list">');
+      {
+        const { stage } = createSampleCard(gridRaw, 'Raw <ul> (unordered, divided, hoverable)', 'unordered', { col: true });
+        const ref = UI.createList('unordered', {
+          items: ['First bullet item', 'Second bullet item', 'Third bullet item with extra wrapping words'],
+          divided: true,
+          hoverable: true,
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B1-raw-ul', 'List', 'unordered', ref);
+        trackList('B1-raw-ul', 'unordered', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridRaw, 'Raw <ol> (type="A", start:3, reversed)', 'ordered A rev', { col: true });
+        const ref = UI.createList('ordered', {
+          type: 'A',
+          start: 3,
+          reversed: true,
+          items: ['Step C (start=3)', 'Step B', 'Step A'],
+          divided: true,
+          hoverable: true,
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B1-raw-ol-reversed', 'List', 'ordered-reversed', ref);
+        trackList('B1-raw-ol-reversed', 'ordered-reversed', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridRaw, 'Raw <ol> (custom marker: upper-roman)', 'marker', { col: true });
+        const ref = UI.createList('ordered', {
+          marker: 'upper-roman',
+          items: ['Roman Numeral I', 'Roman Numeral II', 'Roman Numeral III'],
+          hoverable: true,
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B1-raw-ol-marker', 'List', 'ordered-roman', ref);
+        trackList('B1-raw-ol-marker', 'ordered-roman', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridRaw, 'Adopted <ul id="adopted-list">', 'Adopted', { col: true });
+        const existingUl = document.createElement('ul');
+        existingUl.id = 'adopted-list';
+        existingUl.innerHTML = '<li>Existing Item 1</li><li>Existing Item 2</li><li>Existing Item 3</li>';
+        stage.appendChild(existingUl);
+
+        const adoptedRef = UI.createList('unordered', {
+          element: '#adopted-list',
+          hoverable: true,
+          divided: true,
+          reference: false,
+        });
+        adoptionChecks.adoptedList = {
+          count: document.querySelectorAll('#adopted-list').length,
+          sameNode: adoptedRef?.getElement?.() === existingUl,
+          itemCount: adoptedRef?.getItemCount?.() ?? null,
+          hasListClass: existingUl.classList.contains('fw-list'),
+          firstItemText: existingUl.querySelector('li')?.textContent ?? null,
+        };
+        trackComponent('B1-adopted-ul', 'List', 'adopted-ul', adoptedRef);
+        trackList('B1-adopted-ul', 'adopted-ul', adoptedRef);
+      }
+
+      // B2: Layouts (vertical, horizontal, grid) with divided, hoverable, compact
+      const gridLayouts = createSubGrid(sec, 'B2. Layouts (vertical, horizontal, grid) with divided, hoverable, compact');
+      {
+        const { stage } = createSampleCard(gridLayouts, 'layout: "vertical" (divided, hoverable, compact)', 'vertical', { col: true });
+        const ref = UI.createList('unordered', {
+          layout: 'vertical',
+          divided: true,
+          hoverable: true,
+          compact: true,
+          items: ['Compact Item Alpha', 'Compact Item Beta', 'Compact Item Gamma', 'Compact Item Delta'],
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B2-layout-vertical', 'List', 'vertical', ref);
+        trackList('B2-layout-vertical', 'vertical', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridLayouts, 'layout: "horizontal" (divided, hoverable, compact)', 'horizontal', { col: true });
+        const ref = UI.createList('unordered', {
+          layout: 'horizontal',
+          gap: 12,
+          divided: true,
+          hoverable: true,
+          compact: true,
+          items: ['Overview', 'Metrics', 'Deployments', 'Alerts', 'Settings', 'Audit Log'],
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B2-layout-horizontal', 'List', 'horizontal', ref);
+        trackList('B2-layout-horizontal', 'horizontal', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridLayouts, 'layout: "grid" (columns:3, divided, hoverable, compact)', 'grid', { col: true });
+        const ref = UI.createList('unordered', {
+          layout: 'grid',
+          columns: 3,
+          gap: 10,
+          divided: true,
+          hoverable: true,
+          compact: true,
+          items: ['Grid 1', 'Grid 2', 'Grid 3', 'Grid 4', 'Grid 5', 'Grid 6'],
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B2-layout-grid', 'List', 'grid', ref);
+        trackList('B2-layout-grid', 'grid', ref);
+      }
+
+      // B3: Declarative component items & per-item configs
+      const gridItems = createSubGrid(sec, 'B3. Declarative Component Items (button, link) & Per-Item Shape/Href Configs');
+      {
+        const { stage } = createSampleCard(gridItems, 'Declarative items & per-item { shape, fill, stroke } / { content, href }', 'Rich Items', { col: true });
+        const ref = UI.createList('unordered', {
+          gap: 10,
+          hoverable: true,
+          items: [
+            { component: 'button', variant: 'pill', content: 'Deploy Action', dimensions: { width: 140, height: 44 } },
+            { component: 'link', variant: 'default', href: '#list-link', content: 'Documentation Link' },
+            { content: 'Per-Item Link Config', href: '#item-cfg-link' },
+            {
+              content: 'Shaped Pill Item',
+              shape: 'pill',
+              fill: themeAltFill,
+              stroke: { colors: themeAccentStroke, widths: 2 },
+            },
+          ],
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B3-declarative-items', 'List', 'declarative-items', ref);
+        trackList('B3-declarative-items', 'declarative-items', ref);
+      }
+
+      // B4: ShapedList (rectangle, pill, hexagon) fixed 280x180 & auto + fitToContainer: true
+      const gridShaped = createSubGrid(sec, 'B4. ShapedList (rectangle, pill, hexagon) at 280x180 & auto with fitToContainer:true');
+      const shapedListSpecs = [
+        {
+          id: 'B4-shaped-rect-280',
+          shape: 'rectangle',
+          label: 'ShapedList rectangle (280x180, fitToContainer: true, ordered)',
+          attrs: {
+            ordered: true,
+            type: 'A',
+            dimensions: { width: 280, height: 180 },
+            fill: themeSurfaceFill,
+            stroke: { colors: themeAccentStroke, widths: 2 },
+            shadow: '0 6px 14px rgba(15, 23, 42, 0.16)',
+            divided: true,
+            hoverable: true,
+            fitToContainer: true,
+            minFontSize: 10,
+            items: [
+              'Long ordered item verifying boundary-aware text fitting inside 280px container',
+              'Second detailed item checking marker alignment and horizontal containment',
+              'Third item inside fixed 280x180 ShapedList',
+            ],
+          },
+        },
+        {
+          id: 'B4-shaped-pill-280',
+          shape: 'pill',
+          label: 'ShapedList pill (280x180, fitToContainer: true, unordered)',
+          attrs: {
+            dimensions: { width: 280, height: 180 },
+            fill: themeSurfaceFill,
+            stroke: { colors: '#8b5cf6', widths: 3 },
+            shadow: '0 6px 14px rgba(139, 92, 246, 0.2)',
+            hoverable: true,
+            fitToContainer: true,
+            minFontSize: 10,
+            items: [
+              'Pill bullet item with long wrapping label text inside curve padding',
+              'Second pill item checking left marker clipping',
+            ],
+          },
+        },
+        {
+          id: 'B4-shaped-hexagon-280',
+          shape: 'hexagon',
+          label: 'ShapedList hexagon (280x180, fitToContainer: true)',
+          attrs: {
+            ordered: true,
+            dimensions: { width: 280, height: 180 },
+            fill: themeSurfaceFill,
+            stroke: { colors: '#10b981', widths: 3 },
+            shadow: '0 6px 14px rgba(16, 185, 129, 0.2)',
+            hoverable: true,
+            fitToContainer: true,
+            minFontSize: 10,
+            items: [
+              'Hexagon list item one with extended text',
+              'Hexagon list item two',
+            ],
+          },
+        },
+        {
+          id: 'B4-shaped-rect-auto',
+          shape: 'rectangle',
+          label: 'ShapedList rectangle (auto dimensions, fitToContainer: true)',
+          attrs: {
+            dimensions: { width: 'auto', height: 'auto' },
+            fill: themeSurfaceFill,
+            stroke: { colors: themeAccentStroke, widths: 2 },
+            divided: true,
+            hoverable: true,
+            fitToContainer: true,
+            minFontSize: 10,
+            items: [
+              'Auto-sized item one with moderate description',
+              'Auto-sized item two',
+              'Auto-sized item three',
+            ],
+          },
+        },
+      ];
+
+      for (const spec of shapedListSpecs) {
+        const { stage } = createSampleCard(gridShaped, spec.label, spec.shape, { roomy: true, col: true });
+        const ref = UI.createList(spec.shape, { ...spec.attrs, reference: false });
+        mountToStage(stage, ref);
+        trackComponent(spec.id, 'ShapedList', spec.shape, ref);
+        trackList(spec.id, spec.shape, ref);
+      }
+
+      // B5: Live mutations probe on auto-sized ShapedList
+      const gridMut = createSubGrid(sec, 'B5. Live Mutations Probe (appendItem, prependItem, popItem, shiftItem, deleteItem) on Auto ShapedList');
+      {
+        const { stage } = createSampleCard(
+          gridMut,
+          'Auto ShapedList Live Mutations',
+          'Live Probe',
+          { roomy: true, col: true, wide: true }
+        );
+        const mutRef = UI.createList('rectangle', {
+          ordered: true,
+          dimensions: { width: 'auto', height: 'auto' },
+          fill: themeSurfaceFill,
+          stroke: { dashArray: '6 4', colors: themeAccentStroke, widths: 2 },
+          divided: true,
+          hoverable: true,
+          items: ['Initial Item 1', 'Initial Item 2', 'Initial Item 3'],
+          reference: false,
+        });
+        const mutEl = mountToStage(stage, mutRef);
+        trackComponent('B5-mutable-list', 'ShapedList', 'mutable', mutRef);
+        trackList('B5-mutable-list', 'mutable', mutRef);
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.id = 'B5-mutation-note';
+        stage.appendChild(note);
+
+        let mutated = false;
+        const preSnap = snapSurface(mutEl);
+        mutationChecks.list = {
+          mutated: false,
+          pre: preSnap,
+          post: null,
+          countBefore: mutRef.getItemCount(),
+        };
+
+        const runListMutation = () => {
+          if (mutated) return mutationChecks.list;
+          mutated = true;
+          const before = snapSurface(mutEl);
+          mutRef.appendItem('Appended Item 4');
+          mutRef.appendItem('Appended Item 5');
+          mutRef.prependItem('Prepended Item 0');
+          mutRef.popItem();
+          mutRef.shiftItem();
+          mutRef.deleteItem(1);
+          mutRef.appendItem('Final Long Wrapping Item Added Dynamically To Verify Auto SVG Resizing');
+
+          const after = snapSurface(mutEl);
+          mutationChecks.list = {
+            mutated: true,
+            pre: before,
+            post: after,
+            countBefore: 3,
+            countAfter: mutRef.getItemCount(),
+            itemsAfter: mutRef.getItems(),
+            heightDelta: Number(((after?.hostRect?.height || 0) - (before?.hostRect?.height || 0)).toFixed(2)),
+            svgHeightDelta: Number(((after?.svgRect?.height || 0) - (before?.svgRect?.height || 0)).toFixed(2)),
+          };
+          note.textContent =
+            `Pre: ${before?.hostRect?.width}x${before?.hostRect?.height} (SVG ${before?.svgRect?.width}x${before?.svgRect?.height}) -> ` +
+            `Post: ${after?.hostRect?.width}x${after?.hostRect?.height} (SVG ${after?.svgRect?.width}x${after?.svgRect?.height}) | ` +
+            `Items: ${mutationChecks.list.countAfter}`;
+          return mutationChecks.list;
+        };
+
+        note.textContent = `Pre-mutation: ${preSnap?.hostRect?.width}x${preSnap?.hostRect?.height} (SVG ${preSnap?.svgRect?.width}x${preSnap?.svgRect?.height})`;
+        liveMutationFns.push(runListMutation);
+      }
+    }
+
+    // =========================================================================
+    // BATCH C — ROW & COLUMN
+    // =========================================================================
+    function renderBatchC() {
+      const sec = createBatchSection(
+        'batch-C',
+        'Batch C — Row & Column (Nested Grids, Align/Justify/Wrap/Reverse, Mixed Components & Live Collection Probes)'
+      );
+
+      // C1: Alignment, Justification, Wrap & Reverse variations
+      const gridFlex = createSubGrid(sec, 'C1. Row & Column Align, Justify, Wrap & Reverse Variations');
+      const alignJustifySpecs = [
+        {
+          id: 'C1-row-center-between',
+          label: 'Row (gap:12, align:"center", justify:"between", wrap:true)',
+          type: 'row',
+          cfg: {
+            gap: 12,
+            align: 'center',
+            justify: 'between',
+            wrap: true,
+            css: { width: '100%', padding: '8px', border: '1px dashed var(--audit-border)' },
+            children: [
+              { component: 'button', variant: 'pill', content: 'Start', dimensions: { width: 88, height: 44 } },
+              { component: 'button', variant: 'rectangle', content: 'Middle Item', dimensions: { width: 120, height: 56 } },
+              { component: 'button', variant: 'pill', content: 'End', dimensions: { width: 88, height: 44 } },
+            ],
+          },
+        },
+        {
+          id: 'C1-row-evenly-reverse',
+          label: 'Row (gap:10, align:"end", justify:"evenly", wrap:true, reverse:true)',
+          type: 'row',
+          cfg: {
+            gap: 10,
+            align: 'end',
+            justify: 'evenly',
+            wrap: true,
+            reverse: true,
+            css: { width: '100%', minHeight: '90px', padding: '8px', border: '1px dashed var(--audit-border)' },
+            children: [
+              { component: 'button', variant: 'rectangle', content: '1st (Reversed)', dimensions: { width: 120, height: 44 } },
+              { component: 'button', variant: 'rectangle', content: '2nd', dimensions: { width: 90, height: 60 } },
+              { component: 'button', variant: 'rectangle', content: '3rd', dimensions: { width: 90, height: 44 } },
+            ],
+          },
+        },
+        {
+          id: 'C1-row-nowrap-default',
+          label: 'Default Row (wrap omitted) with 4 buttons (tests 375px Phone behavior)',
+          type: 'row',
+          cfg: {
+            gap: 8,
+            align: 'center',
+            justify: 'start',
+            css: { width: '100%', padding: '8px', border: '1px dashed var(--audit-border)' },
+            children: [
+              { component: 'button', variant: 'pill', content: 'One', dimensions: { width: 90, height: 44 } },
+              { component: 'button', variant: 'pill', content: 'Two', dimensions: { width: 90, height: 44 } },
+              { component: 'button', variant: 'pill', content: 'Three', dimensions: { width: 90, height: 44 } },
+              { component: 'button', variant: 'pill', content: 'Four', dimensions: { width: 90, height: 44 } },
+            ],
+          },
+        },
+        {
+          id: 'C1-col-stretch-reverse',
+          label: 'Column (gap:10, align:"stretch", justify:"center", reverse:true)',
+          type: 'column',
+          cfg: {
+            gap: 10,
+            align: 'stretch',
+            justify: 'center',
+            reverse: true,
+            css: { width: '100%', padding: '8px', border: '1px dashed var(--audit-border)' },
+            children: [
+              { component: 'button', variant: 'rectangle', content: 'Bottom First (Reversed)', dimensions: { width: 'auto', height: 44 } },
+              { component: 'button', variant: 'rectangle', content: 'Middle', dimensions: { width: 'auto', height: 44 } },
+              { component: 'button', variant: 'rectangle', content: 'Top Last', dimensions: { width: 'auto', height: 44 } },
+            ],
+          },
+        },
+      ];
+
+      for (const spec of alignJustifySpecs) {
+        const { stage } = createSampleCard(gridFlex, spec.label, spec.type, { col: true });
+        const ref =
+          spec.type === 'row'
+            ? UI.createRow('default', { ...spec.cfg, reference: false })
+            : UI.createColumn('default', { ...spec.cfg, reference: false });
+        mountToStage(stage, ref);
+        trackComponent(spec.id, spec.type === 'row' ? 'Row' : 'Column', spec.type, ref);
+      }
+
+      // C2: Nested Row-in-Column Dashboard holding Card, Button, List, Table, Image
+      const gridNested = createSubGrid(sec, 'C2. Nested Row & Column Holding Card, Button, List, Table & Image');
+      {
+        const { stage } = createSampleCard(
+          gridNested,
+          'Nested Column -> Row Dashboard (Card, Image, Button, List, Table)',
+          'Dashboard',
+          { col: true, wide: true }
+        );
+
+        const topRow = UI.createRow('default', {
+          gap: 14,
+          wrap: true,
+          align: 'stretch',
+          justify: 'between',
+          css: { width: '100%' },
+          children: [
+            {
+              component: 'card',
+              variant: 'card',
+              dimensions: { width: 260, height: 'auto' },
+              fill: themeAltFill,
+              stroke: { colors: themeAccentStroke, widths: 2 },
+              slots: {
+                top: { component: 'text', variant: 'default', content: 'Service Card', typography: { fontWeight: '700' } },
+                left: UI.createImage('circle', {
+                  src: SVG_AVATAR_1X1,
+                  alt: 'Service icon',
+                  dimensions: { width: 48, height: 48 },
+                  reference: false,
+                }),
+                center: 'Active Cluster',
+                bottom: UI.createButton('pill', {
+                  content: 'Inspect',
+                  dimensions: { width: 100, height: 44 },
+                  reference: false,
+                }),
+              },
+            },
+            {
+              component: 'image',
+              variant: 'rectangle',
+              src: SVG_LANDSCAPE_2X1,
+              alt: 'Landscape preview',
+              objectFit: 'cover',
+              dimensions: { width: 220, height: 110 },
+              stroke: { colors: themeAccentStroke, widths: 2 },
+            },
+            {
+              component: 'list',
+              variant: 'rectangle',
+              ordered: true,
+              fill: themeAltFill,
+              stroke: { colors: themeAccentStroke, widths: 2 },
+              dimensions: { width: 240, height: 'auto' },
+              items: ['Health Check OK', 'Metrics Stream Active', 'Backups Verified'],
+            },
+          ],
+          reference: false,
+        });
+
+        const bottomTable = UI.createTable('rectangle', {
+          caption: 'Nested Row/Column Data Table',
+          headers: ['Region', 'Instances', 'Status'],
+          data: [
+            ['us-east-1', '12', 'Healthy'],
+            ['eu-west-1', '8', 'Healthy'],
+          ],
+          fill: themeAltFill,
+          stroke: { colors: themeAccentStroke, widths: 2 },
+          striped: true,
+          bordered: true,
+          hoverable: true,
+          dimensions: { width: '100%', height: 'auto' },
+          reference: false,
+        });
+
+        const outerCol = UI.createColumn('default', {
+          gap: 16,
+          align: 'stretch',
+          css: { width: '100%' },
+          children: [topRow, bottomTable],
+          reference: false,
+        });
+
+        mountToStage(stage, outerCol);
+        trackComponent('C2-nested-dashboard', 'Column', 'nested-dashboard', outerCol);
+        trackComponent('C2-nested-top-row', 'Row', 'nested-top-row', topRow);
+        trackComponent('C2-nested-table', 'ShapedTable', 'nested-in-col', bottomTable);
+      }
+
+      // C3: Live Collection Probes (append, insert, pop, remove, clear)
+      const gridProbe = createSubGrid(sec, 'C3. Live Collection Probes (append, insert, pop, remove, clear)');
+      {
+        const { stage } = createSampleCard(
+          gridProbe,
+          'Row Live Collection Probe (external detach vs owned clear)',
+          'Live Probe',
+          { col: true, wide: true }
+        );
+
+        const extBtn = UI.createButton('pill', {
+          content: 'External Btn',
+          dimensions: { width: 130, height: 44 },
+          reference: false,
+        });
+        const rowRef = UI.createRow('default', {
+          gap: 10,
+          wrap: true,
+          align: 'center',
+          css: { width: '100%', padding: '10px', border: '1px dashed var(--audit-border)', minHeight: '64px' },
+          children: [
+            { component: 'button', variant: 'rectangle', content: 'Initial Owned', dimensions: { width: 130, height: 44 } },
+          ],
+          reference: false,
+        });
+        const rowEl = mountToStage(stage, rowRef);
+        trackComponent('C3-mutable-row', 'Row', 'mutable', rowRef);
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.id = 'C3-mutation-note';
+        stage.appendChild(note);
+
+        let mutated = false;
+        const preSnap = snapSurface(rowEl);
+        mutationChecks.layout = {
+          mutated: false,
+          pre: preSnap,
+          post: null,
+          countBefore: rowRef.count(),
+        };
+
+        const runLayoutMutation = () => {
+          if (mutated) return mutationChecks.layout;
+          mutated = true;
+          const before = snapSurface(rowEl);
+
+          rowRef.append(extBtn);
+          rowRef.insert(1, { component: 'button', variant: 'pill', content: 'Inserted', dimensions: { width: 110, height: 44 } });
+          rowRef.append({ component: 'button', variant: 'pill', content: 'To Pop', dimensions: { width: 100, height: 44 } });
+          const countAfterInserts = rowRef.count();
+          const popped = rowRef.pop();
+          const removedExt = rowRef.remove(2); // extBtn (unowned)
+          const extStillValidAfterRemove = Boolean(extBtn.getElement() && !extBtn.getElement().isConnected);
+
+          const midSnap = snapSurface(rowEl);
+          // Also verify clear() on a secondary scratch Column so visible Row retains elements for screenshot
+          const scratchCol = UI.createColumn('default', {
+            gap: 6,
+            children: ['Owned 1', 'Owned 2'],
+            reference: false,
+          });
+          const countBeforeClear = scratchCol.count();
+          scratchCol.clear();
+          const countAfterClear = scratchCol.count();
+          scratchCol.destroy();
+
+          // Re-append extBtn so screenshot shows post-mutation items
+          rowRef.append(extBtn);
+          const after = snapSurface(rowEl);
+
+          mutationChecks.layout = {
+            mutated: true,
+            pre: before,
+            mid: midSnap,
+            post: after,
+            countBefore: 1,
+            countAfterInserts,
+            poppedTruthy: Boolean(popped),
+            removedExtSameRef: removedExt === extBtn,
+            extStillValidAfterRemove,
+            countAfterFinalAppend: rowRef.count(),
+            scratchColCountBeforeClear: countBeforeClear,
+            scratchColCountAfterClear: countAfterClear,
+          };
+          note.textContent =
+            `Inserts count=${countAfterInserts}, removed ext preserved=${extStillValidAfterRemove}, ` +
+            `scratchCol clear: ${countBeforeClear}->${countAfterClear}, final Row count=${rowRef.count()}`;
+          return mutationChecks.layout;
+        };
+
+        note.textContent = `Pre-mutation count=${rowRef.count()} (${preSnap?.hostRect?.width}x${preSnap?.hostRect?.height})`;
+        liveMutationFns.push(runLayoutMutation);
+      }
+    }
+
+    if (activeBatch === 'all' || activeBatch === 'A') renderBatchA();
+    if (activeBatch === 'all' || activeBatch === 'B') renderBatchB();
+    if (activeBatch === 'all' || activeBatch === 'C') renderBatchC();
+
+    document.getElementById('audit-status').textContent =
+      `Batch: ${activeBatch} | Theme: ${initialTheme} | Tracked: ${trackedComponents.length} | Lists: ${trackedLists.length}`;
+
+    // =========================================================================
+    // Deterministic DOM Inspection API (window.__AUDIT__)
+    // =========================================================================
+    function collectDefsCollisions() {
+      const ids = Array.from(document.querySelectorAll('svg defs [id]')).map((n) => n.id);
+      const counts = new Map();
+      const duplicates = [];
+      for (const id of ids) {
+        const next = (counts.get(id) || 0) + 1;
+        counts.set(id, next);
+        if (next === 2) duplicates.push(id);
+      }
+      return {
+        totalIds: ids.length,
+        uniqueIds: counts.size,
+        duplicates,
+      };
+    }
+
+    function parsePadPx(str) {
+      if (!str) return 0;
+      const n = parseFloat(str);
+      return Number.isFinite(n) ? Number(n.toFixed(2)) : 0;
+    }
+
+    function collectComponentMetrics() {
+      return trackedComponents.map((entry) => {
+        const el = entry.el;
+        const rect = el.getBoundingClientRect();
+        const parent = el.parentElement;
+        const parentRect = parent ? parent.getBoundingClientRect() : null;
+        const parentCs = parent ? getComputedStyle(parent) : null;
+
+        const clippedByParent = Boolean(
+          parent &&
+            parentRect &&
+            parentCs &&
+            (parentCs.overflowX !== 'visible' || parentCs.overflowY !== 'visible') &&
+            (rect.left < parentRect.left - 1 ||
+              rect.right > parentRect.right + 1 ||
+              rect.top < parentRect.top - 1 ||
+              rect.bottom > parentRect.bottom + 1)
+        );
+
+        const contentEl = el.querySelector(':scope > .fw-table__content, :scope > .fw-list__content');
+        const svgEl = el.querySelector(':scope > svg.fw-shape__svg');
+        const svgRect = svgEl ? svgEl.getBoundingClientRect() : null;
+
+        let safePadding = null;
+        let contentRect = null;
+        let contentOutsideSafeZone = false;
+
+        if (contentEl) {
+          const cs = getComputedStyle(contentEl);
+          safePadding = {
+            top: parsePadPx(cs.paddingTop),
+            right: parsePadPx(cs.paddingRight),
+            bottom: parsePadPx(cs.paddingBottom),
+            left: parsePadPx(cs.paddingLeft),
+          };
+          const cr = contentEl.getBoundingClientRect();
+          contentRect = roundRect(cr);
+
+          if (svgRect) {
+            const safeLeft = svgRect.left + safePadding.left;
+            const safeRight = svgRect.right - safePadding.right;
+            const safeTop = svgRect.top + safePadding.top;
+            const safeBottom = svgRect.bottom - safePadding.bottom;
+
+            // Check actual inner grid/list items against safe zone
+            const inner = contentEl.querySelector('.fw-table__grid, .fw-list') || contentEl;
+            const ir = inner.getBoundingClientRect();
+            contentOutsideSafeZone = Boolean(
+              ir.left < safeLeft - 2 ||
+                ir.right > safeRight + 2 ||
+                ir.top < safeTop - 2 ||
+                ir.bottom > safeBottom + 2
+            );
+          }
+        }
+
+        const innerScrollEl = el.querySelector(':scope > .fw-table__content > .fw-table__grid') || contentEl || el;
+
+        return {
+          id: entry.id,
+          component: entry.component,
+          variant: entry.variant,
+          rect: roundRect(rect),
+          svgRect: roundRect(svgRect),
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+          innerScrollWidth: innerScrollEl.scrollWidth,
+          innerClientWidth: innerScrollEl.clientWidth,
+          overflowsX: el.scrollWidth > el.clientWidth + 1 || innerScrollEl.scrollWidth > innerScrollEl.clientWidth + 1,
+          overflowsY: el.scrollHeight > el.clientHeight + 1,
+          exceedsViewportX: rect.right > window.innerWidth + 1,
+          clippedByParent,
+          safePadding,
+          contentRect,
+          contentOutsideSafeZone,
+        };
+      });
+    }
+
+    function collectListChecks() {
+      return trackedLists.map((entry) => {
+        const { id, variant, hostEl, listEl } = entry;
+        const cs = getComputedStyle(listEl);
+        const directChildren = Array.from(listEl.children);
+        const directChildTags = directChildren.map((c) => c.tagName);
+        const invalidDirectChildren = directChildTags.filter((tag) => tag !== 'LI');
+        const listRect = listEl.getBoundingClientRect();
+        const hostRect = hostEl.getBoundingClientRect();
+        const firstLi = directChildren.find((c) => c.tagName === 'LI') || null;
+        const firstLiRect = firstLi ? firstLi.getBoundingClientRect() : null;
+        const firstLiCs = firstLi ? getComputedStyle(firstLi) : null;
+
+        // Markers in CSS only render when list-style-type !== 'none' AND display === 'list-item' on <li>
+        // AND if list-style-position === 'outside', paddingLeft must provide space so markers aren't clipped.
+        const markerSuppressedByDisplay = firstLiCs ? firstLiCs.display !== 'list-item' : false;
+        const markerType = firstLiCs ? firstLiCs.listStyleType : cs.listStyleType;
+        const markerPos = firstLiCs ? firstLiCs.listStylePosition : cs.listStylePosition;
+        const padLeft = parsePadPx(cs.paddingLeft);
+        const potentialOutsideMarkerClip =
+          markerPos === 'outside' && markerType !== 'none' && padLeft < 12;
+
+        return {
+          id,
+          variant,
+          tag: listEl.tagName,
+          listDisplay: cs.display,
+          listStyleType: markerType,
+          listStylePosition: markerPos,
+          paddingLeftPx: padLeft,
+          firstLiDisplay: firstLiCs ? firstLiCs.display : null,
+          markerSuppressedByDisplay,
+          potentialOutsideMarkerClip,
+          directChildCount: directChildren.length,
+          invalidDirectChildren,
+          hasInvalidNesting: invalidDirectChildren.length > 0,
+          listLeftMinusHostLeft: Number((listRect.left - hostRect.left).toFixed(2)),
+          firstLiLeftMinusHostLeft: firstLiRect ? Number((firstLiRect.left - hostRect.left).toFixed(2)) : null,
+        };
+      });
+    }
+
+    function collectTouchTargets() {
+      const selectors = 'button, a[href], [role="button"], [role="link"]';
+      const nodes = Array.from(document.querySelectorAll('#audit-root ' + selectors));
+      return nodes.map((node, idx) => {
+        const r = node.getBoundingClientRect();
+        const w = Number(r.width.toFixed(2));
+        const h = Number(r.height.toFixed(2));
+        return {
+          index: idx,
+          tag: node.tagName,
+          text: (node.textContent || '').trim().slice(0, 40),
+          width: w,
+          height: h,
+          meets44x44: w >= 44 && h >= 44,
+        };
+      });
+    }
+
+    function collectHoverContrastSnapshots() {
+      const items = [];
+      const tableCell = document.querySelector('[data-audit-id="A1-raw-table"] .fw-table__cell');
+      if (tableCell) {
+        const cs = getComputedStyle(tableCell);
+        items.push({
+          id: 'table-hoverable-cell',
+          backgroundColor: cs.backgroundColor,
+          color: cs.color,
+        });
+      }
+      const listItem = document.querySelector('[data-audit-id="B1-raw-ul"] .fw-list__item');
+      if (listItem) {
+        const cs = getComputedStyle(listItem);
+        items.push({
+          id: 'list-hoverable-item',
+          backgroundColor: cs.backgroundColor,
+          color: cs.color,
+        });
+      }
+      return items;
+    }
+
+    window.__AUDIT__ = {
+      errors: auditErrors,
+      probeErrors,
+      runLiveMutations() {
+        for (const fn of liveMutationFns) {
+          fn();
+        }
+        return mutationChecks;
+      },
+      collectMetrics() {
+        return {
+          batch: activeBatch,
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          theme: document.documentElement.dataset.theme,
+          pageOverflow: {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            hasOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          },
+          defsCollisions: collectDefsCollisions(),
+          touchTargets: collectTouchTargets(),
+          componentMetrics: collectComponentMetrics(),
+          listChecks: collectListChecks(),
+          adoptionChecks,
+          mutationChecks,
+          hoverContrastSnapshots: collectHoverContrastSnapshots(),
+          errors: [...auditErrors],
+          probeErrors: [...probeErrors],
+        };
+      },
+    };
+  </script>
+</body>
+</html>

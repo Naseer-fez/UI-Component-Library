@@ -1,0 +1,41 @@
+.pizza-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: inherit;
+  will-change: transform;
+  transition: transform 240ms ease-in-out, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.pizza-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pizza-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pizza-btn__svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pizza-btn__label {
+  position: relative;
+  z-index: 1;
+  padding: 0 20px;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1.2;
+}

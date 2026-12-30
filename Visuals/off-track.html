@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Off-Track – Lifestyle, Gaming &amp; Personal Projects – Lando Norris</title>
+  <style>
+    @layer demo {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --ln-lime: #d2ff00;
+        --ln-lime-ink: #0f120e;
+        --ln-lime-muted: #9eb800;
+        --ln-bg: #f3f4ee;
+        --ln-surface: #e8ebe0;
+        --ln-surface-2: #dde1d2;
+        --ln-ink: #121510;
+        --ln-muted: #5b6254;
+        --ln-border: rgba(18, 21, 16, 0.14);
+        --ln-dark-card: #121611;
+        --ln-dark-ink: #f3f4ee;
+        --ln-dark-muted: #9ea695;
+        --ln-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+        --ln-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+
+      html[data-theme="dark"] {
+        --ln-bg: #0f120e;
+        --ln-surface: #171c15;
+        --ln-surface-2: #20271d;
+        --ln-ink: #f3f4ee;
+        --ln-muted: #9ca494;
+        --ln-border: rgba(243, 244, 238, 0.14);
+        --ln-dark-card: #090b08;
+        --ln-dark-ink: #f3f4ee;
+        --ln-dark-muted: #9ca494;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        overflow-x: clip;
+        background: var(--ln-bg);
+        color: var(--ln-ink);
+        font-family: var(--ln-sans);
+        line-height: 1.45;
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      ::selection {
+        background: var(--ln-lime);
+        color: var(--ln-lime-ink);
+      }
+
+      .ln-shell {
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding-inline: clamp(16px, 3vw, 40px);
+      }
+
+      /* Reset Framework link & button defaults inside @layer demo */
+      .ln-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--ln-bg) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--ln-border);
+      }
+
+      .ln-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+      }
+
+      .ln-brand-mark {
+        font-family: var(--ln-serif);
+        font-weight: 700;
+        font-size: 1.35rem;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ln-ink);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      .ln-brand-mark__sans {
+        font-family: var(--ln-sans);
+        font-weight: 900;
+        font-size: 0.95rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .ln-nav-list {
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2vw, 28px);
+        flex-wrap: wrap;
+      }
+
+      /* Ensure Framework components don't clip, collapse, or truncate */
+      .fw-text {
+        font-size: inherit !important;
+        font-weight: inherit !important;
+        line-height: inherit !important;
+        color: inherit !important;
+        font-family: inherit !important;
+      }
+
+      .ln-brand-mark,
+      .ln-brand-mark * {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        flex-shrink: 0 !important;
+      }
+
+      .ln-card-reset,
+      .ln-project-card,
+      .ln-form-card {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        background: var(--ln-surface) !important;
+        border: 1px solid var(--ln-border) !important;
+        border-radius: 20px !important;
+        padding: clamp(18px, 2.5vw, 28px) !important;
+        box-shadow: none !important;
+        color: var(--ln-ink) !important;
+      }
+
+      .ln-card-reset .fw-card__content,
+      .ln-project-card .fw-card__content,
+      .ln-form-card .fw-card__content {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .ln-btn-lime,
+      .ln-btn-ghost,
+      .ln-btn-tab {
+        width: auto !important;
+        min-width: fit-content !important;
+        height: auto !important;
+        min-height: 38px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        overflow: visible !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-overflow: unset !important;
+      }
+
+      .ln-btn-lime *,
+      .ln-btn-ghost *,
+      .ln-btn-tab *,
+      .ln-nav-link *,
+      .ln-footer-link * {
+        overflow: visible !important;
+        text-overflow: unset !important;
+        white-space: nowrap !important;
+      }
+
+      .ln-nav-link,
+      .ln-nav-link a {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 4px 2px !important;
+        box-shadow: none !important;
+        color: var(--ln-ink) !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.08em !important;
+        text-transform: uppercase !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        width: auto !important;
+        min-width: fit-content !important;
+        position: relative;
+        transition: color 0.2s ease, opacity 0.2s ease;
+      }
+
+      .ln-nav-link:hover,
+      .ln-nav-link a:hover {
+        opacity: 0.65;
+      }
+
+      .ln-nav-link.is-active,
+      .ln-nav-link.is-active a {
+        text-decoration: underline !important;
+        text-decoration-color: var(--ln-lime) !important;
+        text-decoration-thickness: 3px !important;
+        text-underline-offset: 6px !important;
+      }
+
+      .ln-btn-lime {
+        background: var(--ln-lime) !important;
+        color: var(--ln-lime-ink) !important;
+        border: 1px solid var(--ln-lime) !important;
+        border-radius: 10px !important;
+        font-weight: 800 !important;
+        font-size: 0.75rem !important;
+        letter-spacing: 0.08em !important;
+        text-transform: uppercase !important;
+        padding: 10px 18px !important;
+        cursor: pointer;
+        transition: transform 0.15s ease, filter 0.15s ease;
+      }
+
+      .ln-btn-lime:hover {
+        filter: brightness(0.94);
+        transform: translateY(-1px);
+      }
+
+      .ln-btn-ghost {
+        background: transparent !important;
+        color: var(--ln-ink) !important;
+        border: 1px solid var(--ln-border) !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        font-size: 0.75rem !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        padding: 9px 14px !important;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .ln-btn-ghost:hover {
+        background: var(--ln-surface) !important;
+        border-color: var(--ln-ink) !important;
+      }
+
+      .ln-btn-tab {
+        background: transparent !important;
+        color: var(--ln-muted) !important;
+        border: 1px solid var(--ln-border) !important;
+        border-radius: 999px !important;
+        font-weight: 700 !important;
+        font-size: 0.76rem !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        padding: 9px 16px !important;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .ln-btn-tab.is-active {
+        background: var(--ln-ink) !important;
+        color: var(--ln-bg) !important;
+        border-color: var(--ln-ink) !important;
+      }
+
+      /* Hero Section */
+      .ln-hero {
+        padding-block: clamp(28px, 5vw, 56px) clamp(24px, 4vw, 48px);
+        position: relative;
+      }
+
+      .ln-hero-title {
+        font-family: var(--ln-serif);
+        font-size: clamp(3.6rem, 13.5vw, 11.2rem);
+        font-weight: 400;
+        line-height: 0.82;
+        letter-spacing: -0.045em;
+        text-transform: uppercase;
+        margin: 0;
+        color: var(--ln-ink);
+        user-select: none;
+      }
+
+      .ln-meta-strip {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ln-muted);
+      }
+
+      .ln-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: start;
+        margin-top: clamp(24px, 4vw, 44px);
+      }
+
+      .ln-eyebrow {
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ln-muted);
+        margin: 0 0 12px 0;
+      }
+
+      .ln-hero-lead {
+        font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+        margin: 0 0 20px 0;
+        color: var(--ln-ink);
+      }
+
+      .ln-hero-lead-serif {
+        font-family: var(--ln-serif);
+        font-style: italic;
+        color: var(--ln-muted);
+      }
+
+      .ln-signature {
+        font-family: var(--ln-serif);
+        font-style: italic;
+        font-size: 2.2rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        color: var(--ln-ink);
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        margin: 8px 0 18px 0;
+      }
+
+      .ln-signature__four {
+        font-family: var(--ln-sans);
+        font-style: normal;
+        font-weight: 900;
+        font-size: 1.1rem;
+        background: var(--ln-lime);
+        color: var(--ln-lime-ink);
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .ln-art-card {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--ln-dark-card);
+        border: 1px solid var(--ln-border);
+      }
+
+      .ln-art-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .ln-art-caption {
+        position: absolute;
+        left: 16px;
+        bottom: 14px;
+        right: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: #f3f4ee;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+      }
+
+      /* Marquee Strip */
+      .ln-marquee-wrap {
+        border-top: 1px solid var(--ln-border);
+        border-bottom: 1px solid var(--ln-border);
+        padding-block: 16px;
+        overflow: hidden;
+        background: var(--ln-surface);
+      }
+
+      .ln-marquee-track {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ln-muted);
+      }
+
+      /* Statement Section */
+      .ln-statement {
+        padding-block: clamp(48px, 8vw, 96px);
+        text-align: center;
+      }
+
+      .ln-statement-headline {
+        font-size: clamp(2.1rem, 5.8vw, 4.9rem);
+        font-weight: 900;
+        line-height: 0.96;
+        letter-spacing: -0.035em;
+        text-transform: uppercase;
+        max-width: 16ch;
+        margin: 16px auto 0;
+        color: var(--ln-ink);
+      }
+
+      .ln-statement-serif {
+        font-family: var(--ln-serif);
+        font-weight: 400;
+        font-style: italic;
+        color: var(--ln-muted);
+      }
+
+      /* Personal Projects Section */
+      .ln-projects-section {
+        padding-block: clamp(40px, 6vw, 80px);
+        border-top: 1px solid var(--ln-border);
+      }
+
+      .ln-projects-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+
+      .ln-section-title {
+        font-family: var(--ln-serif);
+        font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+        font-weight: 400;
+        line-height: 0.92;
+        letter-spacing: -0.035em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .ln-section-title-sans {
+        font-family: var(--ln-sans);
+        font-weight: 900;
+        display: block;
+      }
+
+      .ln-tab-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .ln-editorial-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: clamp(16px, 2.2vw, 28px);
+        align-items: start;
+      }
+
+      .ln-span-7 { grid-column: span 7; }
+      .ln-span-5 { grid-column: span 5; }
+      .ln-span-6 { grid-column: span 6; }
+      .ln-span-4 { grid-column: span 4; }
+      .ln-span-8 { grid-column: span 8; }
+      .ln-span-12 { grid-column: span 12; }
+
+      .ln-project-card {
+        background: var(--ln-surface) !important;
+        border: 1px solid var(--ln-border) !important;
+        border-radius: 20px !important;
+        padding: clamp(18px, 2.5vw, 28px) !important;
+        box-shadow: none !important;
+        color: var(--ln-ink) !important;
+      }
+
+      .ln-project-quote {
+        font-family: var(--ln-serif);
+        font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        margin: 12px 0;
+        padding: 10px 14px;
+        border-left: 4px solid var(--ln-lime);
+        background: color-mix(in srgb, var(--ln-lime) 14%, transparent);
+        border-radius: 0 10px 10px 0;
+      }
+
+      .ln-card-title {
+        font-family: var(--ln-serif);
+        font-size: clamp(1.55rem, 2.6vw, 2.35rem);
+        font-weight: 400;
+        line-height: 1.02;
+        text-transform: uppercase;
+        letter-spacing: -0.025em;
+        margin: 6px 0 10px;
+      }
+
+      /* Socials Section */
+      .ln-socials-section {
+        padding-block: clamp(48px, 8vw, 96px);
+        text-align: center;
+        border-top: 1px solid var(--ln-border);
+      }
+
+      .ln-social-deck {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 28px 0;
+      }
+
+      .ln-social-tile {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--ln-border);
+        background: var(--ln-dark-card);
+        aspect-ratio: 4 / 5;
+        position: relative;
+        transition: transform 0.25s ease;
+      }
+
+      .ln-social-tile:hover {
+        transform: translateY(-4px);
+      }
+
+      .ln-social-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(18px, 3vw, 40px);
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      /* Info / Accordion / Dispatch Section */
+      .ln-info-section {
+        padding-block: clamp(40px, 6vw, 72px);
+        border-top: 1px solid var(--ln-border);
+      }
+
+      .ln-info-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: clamp(24px, 4vw, 48px);
+        align-items: start;
+      }
+
+      .ln-accordion-wrap .fw-accordion__item {
+        border-color: var(--ln-border) !important;
+        background: var(--ln-surface) !important;
+      }
+
+      .ln-form-card {
+        background: var(--ln-surface) !important;
+        border: 1px solid var(--ln-border) !important;
+        border-radius: 20px !important;
+        padding: clamp(20px, 3vw, 32px) !important;
+        box-shadow: none !important;
+      }
+
+      .ln-form-status {
+        margin-top: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ln-ink);
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--ln-lime) 25%, transparent);
+        border: 1px solid var(--ln-lime);
+        display: none;
+      }
+
+      .ln-form-status.is-visible {
+        display: block;
+      }
+
+      /* Footer */
+      .ln-footer-outer {
+        background: var(--ln-lime);
+        padding: clamp(18px, 3vw, 32px);
+        margin-top: 32px;
+      }
+
+      .ln-footer-card {
+        background: #111510;
+        color: #f3f4ee;
+        border-radius: 28px;
+        padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px) clamp(20px, 3vw, 32px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ln-footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: clamp(20px, 3vw, 40px);
+        align-items: center;
+      }
+
+      .ln-footer-col-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ln-lime);
+        margin-bottom: 12px;
+      }
+
+      .ln-footer-link,
+      .ln-footer-link a {
+        color: #f3f4ee !important;
+        text-decoration: none !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 3px 0 !important;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+        display: inline-block;
+      }
+
+      .ln-footer-link:hover,
+      .ln-footer-link a:hover {
+        color: var(--ln-lime) !important;
+      }
+
+      .ln-footer-center {
+        text-align: center;
+      }
+
+      .ln-footer-tagline {
+        font-family: var(--ln-serif);
+        font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        margin: 8px 0 18px;
+        color: #f3f4ee;
+      }
+
+      .ln-footer-tagline-lime {
+        color: var(--ln-lime);
+        font-style: italic;
+      }
+
+      .ln-footer-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 32px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(243, 244, 238, 0.14);
+        font-size: 0.78rem;
+        color: #a4ab9d;
+      }
+
+      .ln-muted {
+        color: var(--ln-muted);
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .ln-hero-grid,
+        .ln-info-grid,
+        .ln-footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ln-span-7,
+        .ln-span-5,
+        .ln-span-6,
+        .ln-span-4,
+        .ln-span-8 {
+          grid-column: span 12;
+        }
+
+        .ln-social-deck {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ln-footer-col-right {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .ln-nav-desktop {
+          display: none;
+        }
+
+        .ln-social-deck {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+
+        .ln-header-inner {
+          min-height: 58px;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="module">
+    import { UI } from '../UI.js';
+
+    const el = (x) => x?.element || x;
+    const append = (parent, ...children) => {
+      const target = el(parent);
+      for (const child of children) {
+        if (child) target.appendChild(el(child));
+      }
+      return target;
+    };
+
+    const makeText = (tag, text, className = '') => {
+      const ref = UI.createText('default', { tag, text }, { reference: true });
+      if (className) el(ref).className = className;
+      return ref;
+    };
+
+    const makeLink = (content, href, className = '', onClick = null) => {
+      const ref = UI.createLink({ content, href }, { reference: true });
+      const node = el(ref);
+      if (className) node.classList.add(...className.split(/\s+/).filter(Boolean));
+      if (onClick) {
+        node.addEventListener('click', (e) => {
+          e.preventDefault();
+          onClick(e);
+        });
+      }
+      return ref;
+    };
+
+    const makeButton = (text, className, onClick, shape = 'rectangle') => {
+      const ref = UI.createButton(shape, { text }, { reference: true });
+      const node = el(ref);
+      if (className) node.classList.add(...className.split(/\s+/).filter(Boolean));
+      if (onClick) node.addEventListener('click', onClick);
+      return ref;
+    };
+
+    // High-craft editorial canvas artwork generator (zero external broken image URLs)
+    const createArtCanvas = (width, height, variant, captionLeft, captionRight = '') => {
+      const wrap = UI.createStack({ direction: 'vertical' }, { reference: true });
+      el(wrap).className = 'ln-art-card';
+      el(wrap).style.aspectRatio = `${width} / ${height}`;
+
+      const canvasRef = UI.createCanvas({ width, height }, { reference: true });
+      const canvas = el(canvasRef).tagName === 'CANVAS' ? el(canvasRef) : el(canvasRef).querySelector('canvas');
+      if (canvas) {
+        canvas.className = 'ln-art-canvas';
+        const ctx = canvas.getContext('2d');
+        const palettes = {
+          padelHero: ['#1f2a1d', '#3e5332', '#d2ff00'],
+          padelAction: ['#14263b', '#2d5a8a', '#d2ff00'],
+          padelSmile: ['#26231c', '#63563a', '#d2ff00'],
+          photoMonaco: ['#18191b', '#3d4045', '#d2ff00'],
+          photoLondon: ['#1a211c', '#455748', '#f3f4ee'],
+          photoMiami: ['#261e1d', '#6e453b', '#d2ff00'],
+          legoHelmet: ['#0f140d', '#242e1e', '#d2ff00'],
+          legoDetail: ['#161812', '#3a4224', '#d2ff00'],
+          golfSwing: ['#12222c', '#2e5566', '#d2ff00'],
+          golfGlove: ['#1d261a', '#4a603f', '#f3f4ee'],
+          social1: ['#24221d', '#5d533d', '#d2ff00'],
+          social2: ['#152329', '#2b5563', '#f3f4ee'],
+          social3: ['#281d18', '#6b4232', '#d2ff00'],
+          social4: ['#141a12', '#35492e', '#d2ff00'],
+        };
+        const [c1, c2, accent] = palettes[variant] || palettes.padelHero;
+        const grad = ctx.createLinearGradient(0, 0, width, height);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(0.65, c2);
+        grad.addColorStop(1, '#0d100c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Topographic contour arcs
+        ctx.strokeStyle = 'rgba(210, 255, 0, 0.16)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.arc(width * 0.78, height * 0.25, 45 + i * 44, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Bold editorial silhouette motif
+        ctx.fillStyle = accent;
+        if (variant.startsWith('padel')) {
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.arc(width * 0.56, height * 0.42, Math.min(width, height) * 0.19, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = c1;
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              ctx.beginPath();
+              ctx.arc(width * 0.56 + c * 18, height * 0.42 + r * 18, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.fillStyle = accent;
+          ctx.fillRect(width * 0.53, height * 0.6, width * 0.06, height * 0.22);
+        } else if (variant.startsWith('photo')) {
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 10;
+          ctx.strokeRect(width * 0.24, height * 0.28, width * 0.52, height * 0.4);
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.48, Math.min(width, height) * 0.13, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillRect(width * 0.62, height * 0.34, width * 0.08, height * 0.05);
+        } else if (variant.startsWith('lego')) {
+          ctx.globalAlpha = 0.92;
+          const sz = Math.min(width, height) * 0.11;
+          for (let y = 0; y < 4; y++) {
+            for (let x = 0; x < 4; x++) {
+              if ((x + y) % 2 === 0 || y === 1) {
+                ctx.fillRect(width * 0.28 + x * sz * 1.1, height * 0.24 + y * sz * 1.1, sz, sz);
+              }
+            }
+          }
+        } else if (variant.startsWith('golf')) {
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.55, Math.min(width, height) * 0.28, Math.PI * 1.05, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(width * 0.66, height * 0.72, 16, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.48, Math.min(width, height) * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = '#f3f4ee';
+          ctx.font = `900 ${Math.round(width * 0.16)}px system-ui, sans-serif`;
+          ctx.fillText('LN4', width * 0.12, height * 0.58);
+        }
+        ctx.globalAlpha = 1;
+
+        // Subtle vignette
+        const vig = ctx.createLinearGradient(0, height * 0.55, 0, height);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.68)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, height * 0.55, width, height * 0.45);
+      }
+
+      append(wrap, canvasRef);
+      if (captionLeft || captionRight) {
+        const cap = UI.createRow({ justify: 'between', align: 'center' }, { reference: true });
+        el(cap).className = 'ln-art-caption';
+        append(cap, makeText('span', captionLeft), makeText('span', captionRight));
+        append(wrap, cap);
+      }
+      return wrap;
+    };
+
+    const app = document.getElementById('app');
+
+    // ─── Dialogs ────────────────────────────────────────────────────────────────
+    const menuDialogContent = UI.createStack({ direction: 'vertical', gap: 'lg' }, { reference: true });
+    el(menuDialogContent).style.padding = '20px';
+    const closeMenu = () => menuDialog.close?.() || el(menuDialog).close?.();
+
+    const menuLinks = [
+      { label: 'Home', href: '#top' },
+      { label: 'On Track', href: '#statement' },
+      { label: 'Off Track', href: '#projects' },
+      { label: 'Socials', href: '#socials' },
+      { label: 'Info & Dispatch', href: '#info' },
+    ];
+    const menuList = UI.createStack({ direction: 'vertical', gap: 'sm' }, { reference: true });
+    for (const item of menuLinks) {
+      append(
+        menuList,
+        makeLink(item.label, item.href, 'ln-card-title', () => {
+          closeMenu();
+          document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' });
+        })
+      );
+    }
+    const menuCloseBtn = makeButton('Close Menu', 'ln-btn-lime', closeMenu);
+    append(
+      menuDialogContent,
+      makeText('span', 'MCLAREN F1 SINCE 2019', 'ln-eyebrow'),
+      menuList,
+      makeText('p', 'Business enquiries: business@landonorris.com', 'ln-muted'),
+      menuCloseBtn
+    );
+
+    const menuDialog = UI.createDialog(
+      {
+        title: 'Navigation',
+        content: el(menuDialogContent),
+        open: false,
+      },
+      { reference: true }
+    );
+
+    const openMenu = () => {
+      if (typeof menuDialog.open === 'function') menuDialog.open();
+      else el(menuDialog).showModal?.();
+    };
+
+    // ─── Header ─────────────────────────────────────────────────────────────────
+    const header = UI.createHeader({}, { reference: true });
+    el(header).className = 'ln-header';
+    const headerInner = UI.createRow({ justify: 'between', align: 'center' }, { reference: true });
+    el(headerInner).className = 'ln-shell ln-header-inner';
+
+    const brand = makeLink('LANDO ', '#top', 'ln-brand-mark', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    append(brand, makeText('span', 'NORRIS', 'ln-brand-mark__sans'));
+
+    const nav = UI.createNav({ label: 'Primary Navigation' }, { reference: true });
+    el(nav).className = 'ln-nav-list ln-nav-desktop';
+    append(
+      nav,
+      makeLink('Home', '#top', 'ln-nav-link'),
+      makeLink('On Track', '#statement', 'ln-nav-link'),
+      makeLink('Off Track', '#projects', 'ln-nav-link is-active'),
+      makeLink('Socials', '#socials', 'ln-nav-link'),
+      makeLink('Dispatch', '#info', 'ln-nav-link')
+    );
+
+    const headerActions = UI.createRow({ align: 'center', gap: 'sm' }, { reference: true });
+    const themeBtn = makeButton('Dark Mode', 'ln-btn-ghost', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      el(themeBtn).textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+    const storeBtn = makeButton('Store', 'ln-btn-lime', () => {
+      document.querySelector('#info')?.scrollIntoView({ behavior: 'smooth' });
+    });
+    const menuBtn = makeButton('Menu', 'ln-btn-ghost', openMenu);
+
+    append(headerActions, themeBtn, storeBtn, menuBtn);
+    append(headerInner, brand, nav, headerActions);
+    append(header, headerInner);
+
+    // ─── Main ───────────────────────────────────────────────────────────────────
+    const main = UI.createMain({}, { reference: true });
+
+    // 1. Hero Section
+    const heroSection = UI.createSection({ id: 'top' }, { reference: true });
+    el(heroSection).className = 'ln-hero ln-shell';
+
+    const heroTitle = makeText('h1', 'OFFTRACK', 'ln-hero-title');
+    const metaStrip = UI.createRow({ align: 'center', gap: 'md' }, { reference: true });
+    el(metaStrip).className = 'ln-meta-strip';
+    append(
+      metaStrip,
+      makeText('span', 'Lando Norris'),
+      makeText('span', '•'),
+      makeText('span', '26 y.o'),
+      makeText('span', '•'),
+      makeText('span', 'Lifestyle · Gaming · Projects')
+    );
+
+    const heroGrid = UI.createGrid({}, { reference: true });
+    el(heroGrid).className = 'ln-hero-grid';
+
+    const heroLeft = UI.createColumn({ gap: 'sm' }, { reference: true });
+    const heroLead = makeText('p', '', 'ln-hero-lead');
+    el(heroLead).textContent =
+      'Since his F1 debut with McLaren in 2019, Lando Norris has been all in – pushing limits, chasing podiums, and ';
+    append(heroLead, makeText('span', 'bringing the fight to every race.', 'ln-hero-lead-serif'));
+
+    const sig = makeText('div' === 'span' ? 'span' : 'span', 'Lando Norris ', 'ln-signature');
+    append(sig, makeText('span', '4', 'ln-signature__four'));
+
+    const heroCtaRow = UI.createRow({ align: 'center', gap: 'sm' }, { reference: true });
+    el(heroCtaRow).style.flexWrap = 'wrap';
+    append(
+      heroCtaRow,
+      makeButton('Explore Projects', 'ln-btn-lime', () => {
+        document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' });
+      }),
+      makeButton('Open Menu', 'ln-btn-ghost', openMenu)
+    );
+
+    append(
+      heroLeft,
+      makeText('p', 'BRINGING THE FIGHT', 'ln-eyebrow'),
+      heroLead,
+      sig,
+      makeText(
+        'p',
+        'Recently, Lando has been getting ready for the new season trying the new ways to stay at Hilton hotels.',
+        'ln-muted'
+      ),
+      heroCtaRow
+    );
+
+    const heroRight = createArtCanvas(640, 740, 'padelHero', 'OFF-TRACK PORTRAIT', 'MIAMI, 2024');
+    append(heroGrid, heroLeft, heroRight);
+    append(heroSection, heroTitle, metaStrip, heroGrid);
+
+    // 2. Partner Marquee Strip
+    const marqueeSection = UI.createSection({}, { reference: true });
+    el(marqueeSection).className = 'ln-marquee-wrap';
+    const marqueeTrack = UI.createRow({ justify: 'between', align: 'center' }, { reference: true });
+    el(marqueeTrack).className = 'ln-shell ln-marquee-track';
+    for (const partner of ['HILTON', 'RALPH LAUREN', 'MIND', 'PLAYSTATION', 'QUADRANT', 'TUMI']) {
+      append(marqueeTrack, makeText('span', partner));
+    }
+    append(marqueeSection, marqueeTrack);
+
+    // 3. Statement Section
+    const statementSection = UI.createSection({ id: 'statement' }, { reference: true });
+    el(statementSection).className = 'ln-statement ln-shell';
+    const statementH2 = makeText('h2', 'CHALLENGING THE ', 'ln-statement-headline');
+    append(statementH2, makeText('span', 'LIMITS, WINNING RACES.', 'ln-statement-serif'));
+    append(statementH2, makeText('span', ' BRINGING '));
+    append(statementH2, makeText('span', 'IT ALL', 'ln-statement-serif'));
+    append(statementH2, makeText('span', ' EACH AND EVERY WEEKEND.'));
+    append(statementSection, makeText('p', 'MCLAREN F1 SINCE 2019', 'ln-eyebrow'), statementH2);
+
+    // 4. Personal Projects Section with Dynamic Tab Switching
+    const projectsSection = UI.createSection({ id: 'projects' }, { reference: true });
+    el(projectsSection).className = 'ln-projects-section ln-shell';
+
+    const buildProjectCard = (eyebrow, title, body, quote, artVariant, artCaption) => {
+      const card = UI.createCard({}, { reference: true });
+      el(card).className = 'ln-project-card';
+      const inner = UI.createStack({ direction: 'vertical', gap: 'sm' }, { reference: true });
+      append(
+        inner,
+        makeText('span', eyebrow, 'ln-eyebrow'),
+        makeText('h3', title, 'ln-card-title'),
+        makeText('p', body, 'ln-muted')
+      );
+      if (quote) {
+        append(inner, makeText('p', quote, 'ln-project-quote'));
+      }
+      append(inner, createArtCanvas(640, 420, artVariant, artCaption, eyebrow));
+      append(card, inner);
+      return card;
+    };
+
+    const viewAll = UI.createGrid({}, { reference: true });
+    el(viewAll).className = 'ln-editorial-grid';
+    const cardPadel = buildProjectCard(
+      'MIAMI & SINGAPORE · 2024',
+      'PADEL TENNIS',
+      "When he's away from the track, Lando stays active by playing padel across tour stops.",
+      '“It doesn’t matter where you start, it’s how you progress from there.”',
+      'padelAction',
+      'SINGAPORE, 2024'
+    );
+    el(cardPadel).classList.add('ln-span-7');
+
+    const cardPhoto = buildProjectCard(
+      'FOLLOW LANDO.JPG',
+      'PHOTOGRAPHY & FILM',
+      'Candid elevator mirror frames, pit-lane film rolls, and travel diaries between Grand Prix weekends.',
+      null,
+      'photoMonaco',
+      'MONACO, 2023'
+    );
+    el(cardPhoto).classList.add('ln-span-5');
+
+    const cardLego = buildProjectCard(
+      'WITH NATHAN SAWAYA',
+      'LEGO: ART OF THE BRICK',
+      'Inspired by Lando’s 2024 helmet design, a full replica was built by world-renowned LEGO artist Nathan Sawaya.',
+      '“Neon-lime bricks stacked to match every contour of the 2024 lid.”',
+      'legoHelmet',
+      'AUSTRALIA, 2024'
+    );
+    el(cardLego).classList.add('ln-span-5');
+
+    const cardGolf = buildProjectCard(
+      '2006–CURRENT',
+      'MASTERING THE GREEN',
+      'Sunrise tee times and backyard swings that keep focus razor-sharp away from the circuit.',
+      '“It doesn’t matter where you start, it’s how you progress from there.”',
+      'golfSwing',
+      'AUSTRALIA, 2024'
+    );
+    el(cardGolf).classList.add('ln-span-7');
+    append(viewAll, cardPadel, cardPhoto, cardLego, cardGolf);
+
+    const viewPadel = buildProjectCard(
+      'PADEL TENNIS · 2024',
+      'MIAMI & SINGAPORE COURTS',
+      'Indoor blue courts in Singapore, humid evening rallies in Miami, and constant progression between race weekends.',
+      '“It doesn’t matter where you start, it’s how you progress from there.”',
+      'padelSmile',
+      'MIAMI, 2024'
+    );
+    const viewPhoto = buildProjectCard(
+      'FOLLOW LANDO.JPG',
+      'LONDON · MONACO · MIAMI',
+      '35mm grain, backstage lighting, and unscripted moments from life on the road.',
+      null,
+      'photoLondon',
+      'LONDON, 2024'
+    );
+    const viewLego = buildProjectCard(
+      'WITH NATHAN SAWAYA',
+      '2024 HELMET REPLICA',
+      'A one-of-one sculpture signed on site in Australia during the 2024 season opener.',
+      '“Inspired by Lando’s 2024 helmet design, brick by brick.”',
+      'legoDetail',
+      'AUSTRALIA, 2024'
+    );
+    const viewGolf = buildProjectCard(
+      '2006–CURRENT',
+      'FAIRWAY SESSIONS',
+      'From junior swings in 2006 to Melbourne morning rounds during the Australian Grand Prix.',
+      '“It doesn’t matter where you start, it’s how you progress from there.”',
+      'golfGlove',
+      'AUSTRALIA, 2024'
+    );
+
+    const projectsDynamic = UI.createDynamic(
+      {
+        initialView: 'all',
+        views: {
+          all: el(viewAll),
+          padel: el(viewPadel),
+          photo: el(viewPhoto),
+          lego: el(viewLego),
+          golf: el(viewGolf),
+        },
+        transition: 'fade',
+        durationMs: 220,
+      },
+      { reference: true }
+    );
+
+    const switchProjectView = (key) => {
+      if (typeof projectsDynamic?.switchView === 'function') {
+        projectsDynamic.switchView(key);
+        return;
+      }
+      // Fallback: toggle visibility directly if Dynamic instance does not expose switchView
+      const map = { all: viewAll, padel: viewPadel, photo: viewPhoto, lego: viewLego, golf: viewGolf };
+      Object.entries(map).forEach(([k, v]) => {
+        el(v).style.display = k === key ? '' : 'none';
+      });
+    };
+
+    const tabDefs = [
+      { key: 'all', label: 'All' },
+      { key: 'padel', label: 'Padel' },
+      { key: 'photo', label: 'Photography' },
+      { key: 'lego', label: 'LEGO' },
+      { key: 'golf', label: 'Golf' },
+    ];
+    const tabBar = UI.createRow({ align: 'center', gap: 'sm' }, { reference: true });
+    el(tabBar).className = 'ln-tab-bar';
+    const tabButtons = [];
+    for (const tab of tabDefs) {
+      const btn = makeButton(
+        tab.label,
+        `ln-btn-tab${tab.key === 'all' ? ' is-active' : ''}`,
+        () => {
+          tabButtons.forEach((b) => el(b).classList.remove('is-active'));
+          el(btn).classList.add('is-active');
+          switchProjectView(tab.key);
+        },
+        'pill'
+      );
+      tabButtons.push(btn);
+      append(tabBar, btn);
+    }
+
+    const projectsHeader = UI.createRow({ justify: 'between', align: 'end' }, { reference: true });
+    el(projectsHeader).className = 'ln-projects-header';
+    const projTitle = makeText('h2', 'PERSONAL', 'ln-section-title');
+    append(projTitle, makeText('span', 'PROJECTS', 'ln-section-title-sans'));
+    append(projectsHeader, projTitle, tabBar);
+
+    append(projectsSection, projectsHeader, projectsDynamic);
+
+    // 5. Socials Callout Section
+    const socialsSection = UI.createSection({ id: 'socials' }, { reference: true });
+    el(socialsSection).className = 'ln-socials-section ln-shell';
+
+    const socialDeck = UI.createGrid({}, { reference: true });
+    el(socialDeck).className = 'ln-social-deck';
+    append(
+      socialDeck,
+      createArtCanvas(420, 520, 'social1', 'TIKTOK', '@LANDONORRIS'),
+      createArtCanvas(420, 520, 'social2', 'INSTAGRAM', '@LANDO'),
+      createArtCanvas(420, 520, 'social3', 'YOUTUBE', '@LANDONORRIS'),
+      createArtCanvas(420, 520, 'social4', 'TWITCH', 'LIVE STREAMS')
+    );
+
+    const socialLinks = UI.createRow({ justify: 'center', align: 'center' }, { reference: true });
+    el(socialLinks).className = 'ln-social-links';
+    append(
+      socialLinks,
+      makeLink('TIKTOK', '#socials', 'ln-nav-link'),
+      makeLink('INSTAGRAM', '#socials', 'ln-nav-link'),
+      makeLink('YOUTUBE', '#socials', 'ln-nav-link'),
+      makeLink('TWITCH', '#socials', 'ln-nav-link')
+    );
+
+    append(
+      socialsSection,
+      makeText('p', "WHAT'S UP ON SOCIALS", 'ln-eyebrow'),
+      makeText('h2', 'Follow Lando on social media', 'ln-section-title'),
+      socialDeck,
+      socialLinks
+    );
+
+    // 6. Info (Accordion + Dispatch Form)
+    const infoSection = UI.createSection({ id: 'info' }, { reference: true });
+    el(infoSection).className = 'ln-info-section ln-shell';
+
+    const infoGrid = UI.createGrid({}, { reference: true });
+    el(infoGrid).className = 'ln-info-grid';
+
+    const accordionCol = UI.createColumn({ gap: 'md' }, { reference: true });
+    el(accordionCol).className = 'ln-accordion-wrap';
+    append(
+      accordionCol,
+      makeText('p', 'OFF-TRACK DETAILS', 'ln-eyebrow'),
+      makeText('h3', 'GEAR, SETUP & FAQ', 'ln-card-title')
+    );
+    const faqItems = [
+      {
+        summary: 'What does Lando do off-track?',
+        content: 'Padel tennis tournaments, 35mm photography, Quadrant gaming streams, LEGO builds, and early-morning golf rounds.',
+      },
+      {
+        summary: 'About the LEGO 2024 helmet replica',
+        content: 'Created with world-renowned brick artist Nathan Sawaya to mirror Lando’s signature neon-lime and obsidian helmet.',
+      },
+      {
+        summary: 'How do I reach the business team?',
+        content: 'Use the dispatch form on this page or email business@landonorris.com for partnerships and enquiries.',
+      },
+    ];
+    for (const item of faqItems) {
+      const acc = UI.createAccordion(
+        { summary: item.summary, content: item.content },
+        { reference: true }
+      );
+      el(acc).style.width = '100%';
+      append(accordionCol, acc);
+    }
+
+    const formCard = UI.createCard({}, { reference: true });
+    el(formCard).className = 'ln-form-card';
+    const form = UI.createForm({}, { reference: true });
+    const formStack = UI.createStack({ direction: 'vertical', gap: 'md' }, { reference: true });
+
+    const emailInput = UI.createInput(
+      { type: 'email', placeholder: 'you@example.com', required: true },
+      { reference: true }
+    );
+    const topicSelect = UI.createSelect(
+      {
+        options: [
+          { value: 'projects', label: 'Off-Track Projects' },
+          { value: 'store', label: 'LN4 Store Drops' },
+          { value: 'business', label: 'Business Enquiry' },
+        ],
+      },
+      { reference: true }
+    );
+    const updatesCheck = UI.createCheckbox({ label: 'Send me occasional LN4 updates' }, { reference: true });
+    const submitBtn = makeButton('Join Dispatch', 'ln-btn-lime', null);
+    el(submitBtn).type = 'submit';
+    const statusMsg = makeText('p', '', 'ln-form-status');
+
+    el(form).addEventListener('submit', (e) => {
+      e.preventDefault();
+      el(statusMsg).textContent = 'You are on the list — welcome to LN4 Off-Track Dispatch.';
+      el(statusMsg).classList.add('is-visible');
+    });
+
+    append(
+      formStack,
+      makeText('p', 'OFF-TRACK DISPATCH', 'ln-eyebrow'),
+      makeText('h3', 'STAY IN THE LOOP', 'ln-card-title'),
+      emailInput,
+      topicSelect,
+      updatesCheck,
+      submitBtn,
+      statusMsg
+    );
+    append(form, formStack);
+    append(formCard, form);
+
+    append(infoGrid, accordionCol, formCard);
+    append(infoSection, infoGrid);
+
+    append(main, heroSection, marqueeSection, statementSection, projectsSection, socialsSection, infoSection);
+
+    // ─── Footer ─────────────────────────────────────────────────────────────────
+    const footerOuter = UI.createFooter({}, { reference: true });
+    el(footerOuter).className = 'ln-footer-outer';
+    const footerCard = UI.createStack({ direction: 'vertical' }, { reference: true });
+    el(footerCard).className = 'ln-shell ln-footer-card';
+
+    const footerGrid = UI.createGrid({}, { reference: true });
+    el(footerGrid).className = 'ln-footer-grid';
+
+    const pagesCol = UI.createStack({ direction: 'vertical', gap: 'xs' }, { reference: true });
+    append(
+      pagesCol,
+      makeText('p', 'PAGES', 'ln-footer-col-title'),
+      makeLink('Home', '#top', 'ln-footer-link'),
+      makeLink('On Track', '#statement', 'ln-footer-link'),
+      makeLink('Off Track', '#projects', 'ln-footer-link'),
+      makeLink('Socials', '#socials', 'ln-footer-link'),
+      makeLink('Store', '#info', 'ln-footer-link')
+    );
+
+    const centerCol = UI.createStack({ direction: 'vertical', align: 'center' }, { reference: true });
+    el(centerCol).className = 'ln-footer-center';
+    const tagline = makeText('h2', 'ALWAYS BRINGING ', 'ln-footer-tagline');
+    append(tagline, makeText('span', 'THE FIGHT.', 'ln-footer-tagline-lime'));
+    append(
+      centerCol,
+      makeText('span', 'MCLAREN F1 SINCE 2019', 'ln-footer-col-title'),
+      tagline,
+      makeButton('Business Enquiries', 'ln-btn-lime', () => {
+        document.querySelector('#info')?.scrollIntoView({ behavior: 'smooth' });
+      })
+    );
+
+    const followCol = UI.createStack({ direction: 'vertical', gap: 'xs' }, { reference: true });
+    el(followCol).className = 'ln-footer-col-right';
+    append(
+      followCol,
+      makeText('p', 'FOLLOW ON', 'ln-footer-col-title'),
+      makeLink('TikTok', '#socials', 'ln-footer-link'),
+      makeLink('Instagram', '#socials', 'ln-footer-link'),
+      makeLink('YouTube', '#socials', 'ln-footer-link'),
+      makeLink('Twitch', '#socials', 'ln-footer-link')
+    );
+
+    append(footerGrid, pagesCol, centerCol, followCol);
+
+    const footerBottom = UI.createRow({ justify: 'between', align: 'center' }, { reference: true });
+    el(footerBottom).className = 'ln-footer-bottom';
+    append(
+      footerBottom,
+      makeText('span', '© 2026 Lando Norris. All rights reserved.'),
+      makeText('span', 'Privacy Policy · Terms')
+    );
+
+    append(footerCard, footerGrid, footerBottom);
+    append(footerOuter, footerCard);
+
+    // Mount everything
+    append(app, header, main, footerOuter, menuDialog);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Editor-Ready Audit: P0 Components, Neutral Surfaces, Layout &amp; Typography</title>
+  <style>
+    @layer audit {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --audit-bg: #f8fafc;
+        --audit-surface: #ffffff;
+        --audit-border: #cbd5e1;
+        --audit-text: #0f172a;
+        --audit-muted: #475569;
+        --audit-accent: #2563eb;
+        --audit-badge-bg: #eff6ff;
+        --audit-badge-fg: #1d4ed8;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --audit-bg: #0f172a;
+        --audit-surface: #1e293b;
+        --audit-border: #334155;
+        --audit-text: #f8fafc;
+        --audit-muted: #94a3b8;
+        --audit-accent: #38bdf8;
+        --audit-badge-bg: #0c4a6e;
+        --audit-badge-fg: #bae6fd;
+      }
+
+      html, body {
+        margin: 0;
+        max-width: 100%;
+        background-color: var(--audit-bg);
+        color: var(--audit-text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.45;
+      }
+
+      body {
+        padding: clamp(10px, 2.5vw, 24px);
+      }
+
+      .audit-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        background: var(--audit-surface);
+        border: 1px solid var(--audit-border);
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      .audit-header__title {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      .audit-header__subtitle {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: var(--audit-muted);
+      }
+
+      .audit-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .audit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        border: 1px solid var(--audit-border);
+        background: var(--audit-bg);
+        color: var(--audit-text);
+        cursor: pointer;
+      }
+
+      .audit-btn:hover {
+        border-color: var(--audit-accent);
+      }
+
+      .audit-btn--active {
+        border-color: var(--audit-accent);
+        background: var(--audit-badge-bg);
+        color: var(--audit-badge-fg);
+      }
+
+      .audit-batch {
+        margin-bottom: 28px;
+        min-width: 0;
+        overflow-x: clip;
+      }
+
+      .audit-batch__heading {
+        margin: 0 0 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .audit-subhead {
+        margin: 18px 0 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--audit-muted);
+      }
+
+      .audit-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .audit-grid--wide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .audit-card {
+        background: var(--audit-surface);
+        border: 1px solid var(--audit-border);
+        border-radius: 12px;
+        padding: 14px;
+        min-width: 0;
+        overflow-x: clip;
+        overflow-y: visible;
+      }
+
+      .audit-card__label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--audit-muted);
+      }
+
+      .audit-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--audit-badge-bg);
+        color: var(--audit-badge-fg);
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+
+      .audit-stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        overflow: visible;
+      }
+
+      .audit-stage--col {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .audit-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .audit-output {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--audit-border);
+        background: var(--audit-bg);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-width: 100%;
+      }
+
+      .audit-stack-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+
+      .audit-stack-overlay {
+        padding: 10px 14px;
+        background: rgba(15, 23, 42, 0.84);
+        color: #f8fafc;
+        border-bottom-left-radius: 10px;
+        border-bottom-right-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+      }
+
+      .audit-divider {
+        height: 1px;
+        background: var(--audit-border);
+        margin: 4px 0;
+      }
+
+      .audit-narrow-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+      window.__auditErrors = [];
+      window.addEventListener('error', (e) => {
+        window.__auditErrors.push({ type: 'error', message: e.message || String(e) });
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        window.__auditErrors.push({ type: 'rejection', message: String(e.reason || e) });
+      });
+      const origErr = console.error.bind(console);
+      console.error = (...args) => {
+        window.__auditErrors.push({ type: 'console.error', message: args.map(String).join(' ') });
+        origErr(...args);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Editor-Ready Audit — P0 Components, Neutral Surfaces, Layout &amp; Typography</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="1" href="?batch=1">1: P0 Components</a>
+      <a class="audit-btn" data-batch-link="2" href="?batch=2">2: Surfaces &amp; Layout</a>
+      <a class="audit-btn" data-batch-link="3" href="?batch=3">3: Typography, Table &amp; Form</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    import { UI } from '../UI.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const activeBatch = (params.get('batch') || 'all').toUpperCase();
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    const palette = isDark
+      ? {
+          surface: '#1e293b',
+          surfaceAlt: '#0f172a',
+          stroke: '#38bdf8',
+          strokeMuted: '#475569',
+          strokeAccent: '#a78bfa',
+          strokeGreen: '#34d399',
+          text: '#f8fafc',
+          muted: '#94a3b8',
+          overrideCard: '#1e3a8a',
+          overrideInput: '#312e81',
+        }
+      : {
+          surface: '#ffffff',
+          surfaceAlt: '#f1f5f9',
+          stroke: '#2563eb',
+          strokeMuted: '#cbd5e1',
+          strokeAccent: '#7c3aed',
+          strokeGreen: '#059669',
+          text: '#0f172a',
+          muted: '#475569',
+          overrideCard: '#dbeafe',
+          overrideInput: '#fef3c7',
+        };
+
+    // Highlight active batch link & preserve theme param
+    for (const link of document.querySelectorAll('[data-batch-link]')) {
+      const target = link.getAttribute('data-batch-link');
+      const url = new URL(window.location.href);
+      url.searchParams.set('batch', target);
+      url.searchParams.set('theme', isDark ? 'dark' : 'light');
+      link.href = url.search;
+      if (target.toUpperCase() === activeBatch) {
+        link.classList.add('audit-btn--active');
+      }
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('theme', isDark ? 'light' : 'dark');
+      window.location.href = url.toString();
+    });
+
+    const root = document.getElementById('audit-root');
+    const createdRefs = [];
+
+    function makeSection(id, title) {
+      const section = document.createElement('section');
+      section.className = 'audit-batch';
+      section.id = id;
+      const h2 = document.createElement('h2');
+      h2.className = 'audit-batch__heading';
+      h2.textContent = title;
+      section.appendChild(h2);
+      root.appendChild(section);
+      return section;
+    }
+
+    function makeSubhead(parent, text) {
+      const h3 = document.createElement('h3');
+      h3.className = 'audit-subhead';
+      h3.textContent = text;
+      parent.appendChild(h3);
+      return h3;
+    }
+
+    function makeGrid(parent, wide = false) {
+      const grid = document.createElement('div');
+      grid.className = wide ? 'audit-grid audit-grid--wide' : 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function makeCard(parent, title, badgeText = '', col = false) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+      const label = document.createElement('div');
+      label.className = 'audit-card__label';
+      const span = document.createElement('span');
+      span.textContent = title;
+      label.appendChild(span);
+      if (badgeText) {
+        const badge = document.createElement('span');
+        badge.className = 'audit-badge';
+        badge.textContent = badgeText;
+        label.appendChild(badge);
+      }
+      card.appendChild(label);
+      const stage = document.createElement('div');
+      stage.className = col ? 'audit-stage audit-stage--col' : 'audit-stage';
+      card.appendChild(stage);
+      parent.appendChild(card);
+      return { card, stage };
+    }
+
+    function mount(stage, refOrEl) {
+      const el = typeof refOrEl?.getElement === 'function' ? refOrEl.getElement() : refOrEl;
+      if (el) stage.appendChild(el);
+      if (refOrEl) createdRefs.push(refOrEl);
+      return refOrEl;
+    }
+
+    // =========================================================================
+    // BATCH 1 — NEW P0 COMPONENTS (Grid, Stack, Dynamic, Loader)
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === '1') {
+      const sec1 = makeSection('batch-1', 'Batch 1 — New P0 Components (Grid, Stack, Dynamic, Loader)');
+
+      makeSubhead(sec1, 'Grid & Stack');
+      const layoutGrid = makeGrid(sec1);
+
+      // 1A: 3-Column Grid
+      const { stage: g3Stage } = makeCard(layoutGrid, 'Grid: 3-Column Fixed Track (gap, padding, children)', 'Grid (3-col)', true);
+      const grid3 = UI.createGrid(
+        'default',
+        {
+          columns: 3,
+          gap: 10,
+          padding: 10,
+          dimensions: { width: '100%' },
+          css: {
+            border: `1px dashed ${palette.strokeMuted}`,
+            borderRadius: '10px',
+            background: palette.surfaceAlt,
+          },
+          children: [
+            { component: 'card', variant: 'rectangle', content: 'Col 1', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Col 2', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Col 3', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+          ],
+        },
+        { autoAppend: false }
+      );
+      mount(g3Stage, grid3);
+
+      // 1B: Responsive auto-fit Grid
+      const { stage: gAutoStage } = makeCard(layoutGrid, 'Grid: repeat(auto-fit, minmax(180px, 1fr))', 'Grid (auto-fit)', true);
+      const gridAuto = UI.createGrid(
+        'default',
+        {
+          columns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gap: 12,
+          padding: { top: 10, right: 12, bottom: 10, left: 12 },
+          dimensions: { width: '100%' },
+          css: {
+            border: `1px dashed ${palette.strokeMuted}`,
+            borderRadius: '10px',
+            background: palette.surfaceAlt,
+          },
+          children: [
+            { component: 'card', variant: 'rectangle', content: 'Revenue: $42.8k', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Active Users: 1,920', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'P95 Latency: 38ms', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Uptime: 99.98%', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+          ],
+        },
+        { autoAppend: false }
+      );
+      mount(gAutoStage, gridAuto);
+
+      // 1C: Stack (Layered Hero with pinEdges + zIndex)
+      const { stage: stackStage } = makeCard(layoutGrid, 'Stack: Layered Hero + pinEdges Badge & Overlay Bar', 'Stack', true);
+      const heroBase = UI.createCard(
+        'rectangle',
+        {
+          dimensions: { width: '100%', height: 196 },
+          fill: {
+            type: 'linear',
+            angle: 135,
+            stops: [
+              { offset: '0%', color: isDark ? '#1e3a8a' : '#2563eb' },
+              { offset: '100%', color: isDark ? '#312e81' : '#7c3aed' },
+            ],
+          },
+          stroke: { colors: palette.stroke, widths: 1.5 },
+          padding: { top: 20, right: 20, bottom: 64, left: 20 },
+          interactive: false,
+          content: {
+            component: 'text',
+            tag: 'h3',
+            content: 'Layered Hero Surface',
+            typography: { color: '#ffffff', textAlign: 'center' },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const cornerBadge = document.createElement('span');
+      cornerBadge.className = 'audit-stack-badge';
+      cornerBadge.textContent = 'LIVE · zIndex 3';
+
+      const bottomOverlay = document.createElement('div');
+      bottomOverlay.className = 'audit-stack-overlay';
+      bottomOverlay.textContent = 'Bottom Overlay Bar (pinEdges: bottom 0, left 0, right 0, zIndex: 2)';
+
+      const heroStack = UI.createStack(
+        'default',
+        {
+          dimensions: { width: '100%', maxWidth: '100%', height: 196 },
+          overflow: 'hidden',
+          css: { borderRadius: '10px' },
+          children: [
+            heroBase,
+            { child: cornerBadge, pinEdges: { top: 10, right: 10 }, zIndex: 3 },
+            { child: bottomOverlay, pinEdges: { bottom: 0, left: 0, right: 0 }, zIndex: 2 },
+          ],
+        },
+        { autoAppend: false }
+      );
+      mount(stackStage, heroStack);
+
+      makeSubhead(sec1, 'Dynamic State Controller & Loader Variants');
+      const dynLoadGrid = makeGrid(sec1);
+
+      // 1D: Dynamic State Controller (idle -> loading -> error -> idle)
+      const { stage: dynStage } = makeCard(dynLoadGrid, 'Dynamic: idle / loading / error + Preserved Input & aria-hidden', 'Dynamic', true);
+      const dynControls = document.createElement('div');
+      dynControls.className = 'audit-row';
+
+      const dynStatus = document.createElement('div');
+      dynStatus.className = 'audit-output';
+      dynStatus.setAttribute('data-testid', 'dynamic-status');
+
+      const idleInput = UI.createInput(
+        'rectangle',
+        {
+          name: 'dynamic_preserved_input',
+          placeholder: 'Type text, switch views, and return…',
+          ariaLabel: 'Dynamic preserved input',
+          dimensions: { width: '100%', height: 44 },
+          'data-testid': 'dynamic-input',
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const idleCol = UI.createColumn(
+        'default',
+        {
+          gap: 8,
+          dimensions: { width: '100%' },
+          children: [
+            { component: 'text', tag: 'p', content: 'Idle View: typed input value is preserved across view switches.' },
+            idleInput,
+          ],
+        },
+        { autoAppend: false }
+      );
+
+      const loadingCol = UI.createColumn(
+        'default',
+        {
+          align: 'center',
+          padding: 16,
+          gap: 8,
+          dimensions: { width: '100%' },
+          children: [
+            { component: 'loader', variant: 'spinner', size: 'md', label: 'Loading view active…' },
+          ],
+        },
+        { autoAppend: false }
+      );
+
+      const errorCard = UI.createCard(
+        'rectangle',
+        {
+          fill: isDark ? '#450a0a' : '#fef2f2',
+          stroke: { colors: '#ef4444', widths: 1.5 },
+          dimensions: { width: '100%', height: 'auto' },
+          interactive: false,
+          content: 'Error View: Request failed. Switch back to Idle — your typed input is still intact.',
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const syncDynStatus = (viewName) => {
+        const dynEl = dynRef?.getElement?.();
+        const idleHidden = dynEl?.querySelector('[data-dynamic-view-name="idle"]')?.getAttribute('aria-hidden');
+        const loadHidden = dynEl?.querySelector('[data-dynamic-view-name="loading"]')?.getAttribute('aria-hidden');
+        const errHidden = dynEl?.querySelector('[data-dynamic-view-name="error"]')?.getAttribute('aria-hidden');
+        dynStatus.textContent = `Current view: ${viewName} | aria-hidden -> idle:${idleHidden}, loading:${loadHidden}, error:${errHidden}`;
+      };
+
+      const dynRef = UI.createDynamic(
+        'default',
+        {
+          defaultView: 'idle',
+          transition: { preset: 'fade', durationMs: 180, easing: 'ease' },
+          dimensions: { width: '100%' },
+          padding: 10,
+          css: {
+            border: `1px solid ${palette.strokeMuted}`,
+            borderRadius: '10px',
+            background: palette.surfaceAlt,
+          },
+          views: {
+            idle: idleCol,
+            loading: loadingCol,
+            error: errorCard,
+          },
+          onViewChange: (next) => syncDynStatus(next),
+        },
+        { autoAppend: false }
+      );
+
+      for (const viewKey of ['idle', 'loading', 'error']) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'audit-btn';
+        btn.setAttribute('data-testid', `dyn-btn-${viewKey}`);
+        btn.textContent = `Switch: ${viewKey}`;
+        btn.addEventListener('click', () => {
+          dynRef.switchView(viewKey);
+        });
+        dynControls.appendChild(btn);
+      }
+
+      dynStage.appendChild(dynControls);
+      mount(dynStage, dynRef);
+      dynStage.appendChild(dynStatus);
+      syncDynStatus(dynRef.getCurrentView());
+
+      // 1E: Loader (spinner, dots, bar indeterminate + determinate 65%, sm/md/lg)
+      const { stage: loaderStage } = makeCard(dynLoadGrid, 'Loader: spinner, dots, bar (indeterminate & 65%) in sm / md / lg', 'Loader', true);
+      const spinnerRow = document.createElement('div');
+      spinnerRow.className = 'audit-row';
+      for (const sz of ['sm', 'md', 'lg']) {
+        const l = UI.createLoader('spinner', { size: sz, label: `Spinner ${sz}`, reference: false }, { autoAppend: false });
+        spinnerRow.appendChild(l.getElement());
+        createdRefs.push(l);
+      }
+
+      const dotsRow = document.createElement('div');
+      dotsRow.className = 'audit-row';
+      for (const sz of ['sm', 'md', 'lg']) {
+        const l = UI.createLoader('dots', { size: sz, label: `Dots ${sz}`, reference: false }, { autoAppend: false });
+        dotsRow.appendChild(l.getElement());
+        createdRefs.push(l);
+      }
+
+      const barIndet = UI.createLoader(
+        'bar',
+        { size: 'md', indeterminate: true, label: 'Bar indeterminate', dimensions: { width: '100%' }, reference: false },
+        { autoAppend: false }
+      );
+      const barDet = UI.createLoader(
+        'bar',
+        { size: 'lg', indeterminate: false, value: 65, max: 100, label: 'Bar 65%', dimensions: { width: '100%' }, reference: false },
+        { autoAppend: false }
+      );
+
+      loaderStage.append(spinnerRow, dotsRow, barIndet.getElement(), barDet.getElement());
+      createdRefs.push(barIndet, barDet);
+    }
+
+    // =========================================================================
+    // BATCH 2 — NEUTRAL SURFACES, 6 STATES, SAFE PADDING & ROW<->COLUMN
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === '2') {
+      const sec2 = makeSection('batch-2', 'Batch 2 — Neutral Surfaces, 6 States, Safe Padding & Row<->Column');
+
+      makeSubhead(sec2, 'Primary Blue Button vs Omitted-fill Neutral Components + Explicit fill Override');
+      const neutralGrid = makeGrid(sec2);
+
+      // 2A: Primary Button vs Neutral Controls
+      const { stage: neutralControlsStage } = makeCard(neutralGrid, 'Primary Button vs Neutral Input, Textarea, Select, Checkbox, Radio', 'Neutral Controls', true);
+      mount(
+        neutralControlsStage,
+        UI.createButton('pill', { content: 'Primary Blue Button (Default)', reference: false }, { autoAppend: false })
+      );
+      mount(
+        neutralControlsStage,
+        UI.createInput(
+          'rectangle',
+          {
+            placeholder: 'Neutral Input (omitted fill)',
+            ariaLabel: 'Neutral Input',
+            dimensions: { width: '100%', height: 44 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralControlsStage,
+        UI.createTextarea(
+          'rectangle',
+          {
+            placeholder: 'Neutral Textarea (omitted fill)',
+            ariaLabel: 'Neutral Textarea',
+            dimensions: { width: '100%', height: 74 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralControlsStage,
+        UI.createSelect(
+          'rectangle',
+          {
+            ariaLabel: 'Neutral Select',
+            options: ['Neutral Option A', 'Neutral Option B', 'Neutral Option C'],
+            dimensions: { width: '100%', height: 44 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralControlsStage,
+        UI.createCheckbox(
+          'rectangle',
+          {
+            label: 'Neutral Checkbox (omitted fill)',
+            checked: true,
+            dimensions: { width: '100%', height: 44 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralControlsStage,
+        UI.createRadio(
+          'rectangle',
+          {
+            name: 'neutral_radio_group',
+            direction: 'row',
+            options: [
+              { value: 'a', label: 'Neutral A', checked: true },
+              { value: 'b', label: 'Neutral B' },
+            ],
+            dimensions: { width: '100%', height: 44 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+
+      // 2B: Neutral Table, Card & Explicit fill Override
+      const { stage: neutralSurfaceStage } = makeCard(neutralGrid, 'Neutral Table & Card vs Explicit fill Override Card & Input', 'Surfaces & Override', true);
+      mount(
+        neutralSurfaceStage,
+        UI.createCard(
+          'rectangle',
+          {
+            content: 'Omitted-fill Neutral Card — high contrast in light & dark themes.',
+            dimensions: { width: '100%', height: 'auto' },
+            interactive: false,
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralSurfaceStage,
+        UI.createTable(
+          'rectangle',
+          {
+            headers: ['Component', 'Default Surface'],
+            data: [
+              ['Button', 'Primary Blue (#2563eb)'],
+              ['Table / Card / Inputs', isDark ? 'Neutral Dark (#1e293b)' : 'Neutral Light (#ffffff)'],
+            ],
+            dimensions: { width: '100%' },
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralSurfaceStage,
+        UI.createCard(
+          'rectangle',
+          {
+            fill: palette.overrideCard,
+            stroke: { colors: palette.stroke, widths: 2 },
+            content: 'Explicit fill Override Card',
+            dimensions: { width: '100%', height: 'auto' },
+            interactive: false,
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        neutralSurfaceStage,
+        UI.createInput(
+          'rectangle',
+          {
+            fill: palette.overrideInput,
+            stroke: { colors: '#d97706', widths: 2 },
+            value: 'Explicit fill Override Input',
+            ariaLabel: 'Explicit fill Override Input',
+            dimensions: { width: '100%', height: 44 },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+
+      makeSubhead(sec2, '6 Component States, Card Body & Safe Padding, Dialog, and Row <-> Column');
+      const interactGrid = makeGrid(sec2);
+
+      // 2C: 6 States (hover, active, selected, focus, disabled, invalid)
+      const { stage: statesStage } = makeCard(interactGrid, '6 States: hover, active, selected, focus, disabled, invalid', 'States', true);
+      const stateInteractiveBtn = UI.createButton(
+        'pill',
+        {
+          content: 'Interactive 6-State Button (Click/Hover/Focus)',
+          toggle: true,
+          dimensions: { width: '100%', height: 46 },
+          states: {
+            hover: { fill: '#1d4ed8' },
+            active: { fill: '#1e3a8a' },
+            selected: { fill: '#7c3aed', stroke: { colors: '#c4b5fd', widths: 2 } },
+            focus: { stroke: { colors: '#38bdf8', widths: 3 } },
+            disabled: { fill: '#64748b' },
+            invalid: { stroke: { colors: '#ef4444', widths: 3 } },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const stateInvalidInput = UI.createInput(
+        'rectangle',
+        {
+          placeholder: 'Input state target (setDisabled / setInvalid)',
+          value: 'Check invalid/disabled state',
+          ariaLabel: 'Input state target',
+          dimensions: { width: '100%', height: 44 },
+          states: {
+            focus: { stroke: { colors: '#38bdf8', widths: 2.5 } },
+            invalid: { stroke: { colors: '#ef4444', widths: 2.5 } },
+            disabled: { fill: isDark ? '#0f172a' : '#e2e8f0' },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+      stateInvalidInput.setInvalid(true);
+
+      const stateDisabledBtn = UI.createButton(
+        'rectangle',
+        {
+          content: 'Disabled via setDisabled(true)',
+          dimensions: { width: '100%', height: 44 },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+      stateDisabledBtn.setDisabled(true);
+
+      const stateSelectedCard = UI.createCard(
+        'rectangle',
+        {
+          content: 'Selected Toggle Card (pressed: true)',
+          toggle: true,
+          pressed: true,
+          dimensions: { width: '100%', height: 'auto' },
+          states: {
+            selected: {
+              fill: isDark ? '#312e81' : '#e0e7ff',
+              stroke: { colors: '#6366f1', widths: 2 },
+            },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const stateBtnRow = document.createElement('div');
+      stateBtnRow.className = 'audit-row';
+      let invalidFlag = true;
+      let disabledFlag = false;
+
+      const toggleSelBtn = document.createElement('button');
+      toggleSelBtn.type = 'button';
+      toggleSelBtn.className = 'audit-btn';
+      toggleSelBtn.textContent = 'Toggle Selected';
+      toggleSelBtn.addEventListener('click', () => {
+        const next = stateInteractiveBtn.getElement().getAttribute('aria-pressed') !== 'true';
+        stateInteractiveBtn.setPressed(next);
+      });
+
+      const toggleDisBtn = document.createElement('button');
+      toggleDisBtn.type = 'button';
+      toggleDisBtn.className = 'audit-btn';
+      toggleDisBtn.textContent = 'Toggle Disabled';
+      toggleDisBtn.addEventListener('click', () => {
+        disabledFlag = !disabledFlag;
+        stateInteractiveBtn.setDisabled(disabledFlag);
+        stateInvalidInput.setDisabled(disabledFlag);
+      });
+
+      const toggleInvBtn = document.createElement('button');
+      toggleInvBtn.type = 'button';
+      toggleInvBtn.className = 'audit-btn';
+      toggleInvBtn.textContent = 'Toggle Invalid';
+      toggleInvBtn.addEventListener('click', () => {
+        invalidFlag = !invalidFlag;
+        stateInteractiveBtn.setInvalid(invalidFlag);
+        stateInvalidInput.setInvalid(invalidFlag);
+      });
+
+      const focusInputBtn = document.createElement('button');
+      focusInputBtn.type = 'button';
+      focusInputBtn.className = 'audit-btn';
+      focusInputBtn.textContent = 'Focus Input';
+      focusInputBtn.addEventListener('click', () => {
+        stateInvalidInput.focus();
+      });
+
+      stateBtnRow.append(toggleSelBtn, toggleDisBtn, toggleInvBtn, focusInputBtn);
+      mount(statesStage, stateInteractiveBtn);
+      mount(statesStage, stateInvalidInput);
+      mount(statesStage, stateDisabledBtn);
+      mount(statesStage, stateSelectedCard);
+      statesStage.appendChild(stateBtnRow);
+
+      // 2D: Card children, append()/clear() into .fw-card__body, and useSafePadding / custom padding
+      const { stage: cardBodyStage } = makeCard(interactGrid, 'Card: children, append()/clear() (.fw-card__body) & Padding Modes', 'Card Body', true);
+      const bodyCard = UI.createCard(
+        'rectangle',
+        {
+          dimensions: { width: '100%', height: 'auto' },
+          interactive: false,
+          children: [
+            { component: 'text', tag: 'h3', content: 'Card Body Header' },
+            {
+              component: 'button',
+              variant: 'pill',
+              content: 'Initial Child (.fw-card__body)',
+              dimensions: { width: '100%', height: 44 },
+            },
+          ],
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      let appendCount = 0;
+      const cardControls = document.createElement('div');
+      cardControls.className = 'audit-row';
+
+      const appendBtn = document.createElement('button');
+      appendBtn.type = 'button';
+      appendBtn.className = 'audit-btn';
+      appendBtn.setAttribute('data-testid', 'card-append-btn');
+      appendBtn.textContent = 'Append Full-Width Child';
+      appendBtn.addEventListener('click', () => {
+        appendCount += 1;
+        bodyCard.append({
+          component: 'button',
+          variant: 'rectangle',
+          content: `Appended Child #${appendCount}`,
+          dimensions: { width: '100%', height: 44 },
+        });
+      });
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'audit-btn';
+      clearBtn.setAttribute('data-testid', 'card-clear-btn');
+      clearBtn.textContent = 'Clear Body';
+      clearBtn.addEventListener('click', () => {
+        bodyCard.clear();
+      });
+
+      cardControls.append(appendBtn, clearBtn);
+
+      const safePadFalseCard = UI.createCard(
+        'rectangle',
+        {
+          useSafePadding: false,
+          shape: { type: 'rectangle', cornerRadius: 0 },
+          dimensions: { width: '100%', height: 'auto' },
+          interactive: false,
+          stroke: { colors: palette.strokeAccent, widths: 2 },
+          content: {
+            component: 'text',
+            tag: 'span',
+            content: 'useSafePadding: false (0px host padding)',
+            css: { display: 'block', margin: '6px 10px' },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const customPadCard = UI.createCard(
+        'rectangle',
+        {
+          padding: { top: 8, right: 24, bottom: 8, left: 24 },
+          dimensions: { width: '100%', height: 'auto' },
+          interactive: false,
+          stroke: { colors: palette.strokeGreen, widths: 2 },
+          content: 'Custom padding: { top: 8, right: 24, bottom: 8, left: 24 }',
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      mount(cardBodyStage, bodyCard);
+      cardBodyStage.appendChild(cardControls);
+      mount(cardBodyStage, safePadFalseCard);
+      mount(cardBodyStage, customPadCard);
+
+      // 2E: Neutral Dialog with children + close button
+      const { stage: dlgStage } = makeCard(interactGrid, 'Neutral Dialog with children & Close Button', 'Dialog', true);
+      const dlgLog = document.createElement('div');
+      dlgLog.className = 'audit-output';
+      dlgLog.textContent = 'Dialog status: closed';
+
+      const closeDlgBtn = UI.createButton(
+        'pill',
+        {
+          content: 'Close Dialog',
+          dimensions: { width: '100%', height: 44 },
+          events: {
+            click: () => {
+              neutralDialog.close('closed-by-user');
+              dlgLog.textContent = `Dialog status: closed (returnValue=${neutralDialog.getReturnValue()})`;
+            },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const dlgBodyCol = UI.createColumn(
+        'default',
+        {
+          gap: 10,
+          dimensions: { width: '100%' },
+          children: [
+            { component: 'text', tag: 'h3', content: 'Neutral Shaped Dialog' },
+            { component: 'text', tag: 'p', content: 'Omitted-fill surface adapts automatically to light/dark theme with safe content padding.' },
+            { component: 'input', variant: 'rectangle', placeholder: 'Dialog child input…', dimensions: { width: '100%', height: 44 } },
+            closeDlgBtn,
+          ],
+        },
+        { autoAppend: false }
+      );
+
+      const neutralDialog = UI.createDialog('rectangle', {
+        modal: true,
+        ariaLabel: 'Neutral audit dialog',
+        dimensions: { width: 340, height: 'auto' },
+        children: [dlgBodyCol],
+        reference: false,
+      });
+      createdRefs.push(neutralDialog);
+
+      const openDlgBtn = document.createElement('button');
+      openDlgBtn.type = 'button';
+      openDlgBtn.className = 'audit-btn';
+      openDlgBtn.setAttribute('data-testid', 'open-dialog-btn');
+      openDlgBtn.textContent = 'Open Neutral Dialog';
+      openDlgBtn.addEventListener('click', () => {
+        neutralDialog.open(true);
+        dlgLog.textContent = 'Dialog status: open';
+      });
+
+      dlgStage.append(openDlgBtn, dlgLog);
+
+      // 2F: Live Row <-> Column toggle via setDirection() + setLayout()
+      const { stage: flexStage } = makeCard(interactGrid, 'Live Row <-> Column (setDirection & setLayout)', 'Row <-> Column', true);
+      let currentDir = 'row';
+      const flexStatus = document.createElement('div');
+      flexStatus.className = 'audit-output';
+
+      const flexRef = UI.createRow(
+        'default',
+        {
+          gap: 10,
+          padding: 10,
+          wrap: true,
+          align: 'center',
+          dimensions: { width: '100%' },
+          css: {
+            border: `1px dashed ${palette.strokeMuted}`,
+            borderRadius: '10px',
+            background: palette.surfaceAlt,
+          },
+          children: [
+            { component: 'card', variant: 'rectangle', content: 'Item A', dimensions: { width: 'auto', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Item B', dimensions: { width: 'auto', height: 'auto' }, interactive: false },
+            { component: 'card', variant: 'rectangle', content: 'Item C', dimensions: { width: 'auto', height: 'auto' }, interactive: false },
+          ],
+        },
+        { autoAppend: false }
+      );
+
+      const syncFlexStatus = () => {
+        flexStatus.textContent = `Direction: ${currentDir} | class: ${flexRef.getElement().className}`;
+      };
+      syncFlexStatus();
+
+      const toggleDirBtn = document.createElement('button');
+      toggleDirBtn.type = 'button';
+      toggleDirBtn.className = 'audit-btn';
+      toggleDirBtn.setAttribute('data-testid', 'toggle-direction-btn');
+      toggleDirBtn.textContent = 'Toggle Row / Column';
+      toggleDirBtn.addEventListener('click', () => {
+        currentDir = currentDir === 'row' ? 'column' : 'row';
+        flexRef.setDirection(currentDir);
+        flexRef.setLayout({
+          gap: currentDir === 'column' ? 14 : 10,
+          align: currentDir === 'column' ? 'stretch' : 'center',
+        });
+        syncFlexStatus();
+      });
+
+      flexStage.appendChild(toggleDirBtn);
+      mount(flexStage, flexRef);
+      flexStage.appendChild(flexStatus);
+    }
+
+    // =========================================================================
+    // BATCH 3 — TYPOGRAPHY, BANNER SIZES, TABLE OBJECT-ARRAY & FORM EVENTS
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === '3') {
+      const sec3 = makeSection('batch-3', 'Batch 3 — Typography, Banner Sizes, Table Object-Array & Form Events');
+
+      makeSubhead(sec3, 'Text Semantic Hierarchy & InteractiveBehaviour Typography');
+      const typoGrid = makeGrid(sec3);
+
+      // 3A: Semantic Text Hierarchy
+      const { stage: textStage } = makeCard(typoGrid, 'Text Semantic Hierarchy: h1, h2, h3, p, span', 'Text', true);
+      for (const item of [
+        { tag: 'h1', content: 'H1 Display Heading (1.75rem / 700)' },
+        { tag: 'h2', content: 'H2 Section Heading (1.5rem / 700)' },
+        { tag: 'h3', content: 'H3 Subheading (1.25rem / 600)' },
+        { tag: 'p', content: 'Paragraph (p, 0.9375rem / 400 / line-height 1.6) — body copy wrapping cleanly inside responsive containers.' },
+        { tag: 'span', content: 'Span inline caption (0.875rem / 400 / line-height 1.43)' },
+      ]) {
+        mount(
+          textStage,
+          UI.createText('default', { tag: item.tag, content: item.content, reference: false }, { autoAppend: false })
+        );
+      }
+
+      // 3B: InteractiveBehaviour Typography (lineHeight, textAlign, textTransform, fontStyle)
+      const { stage: ibTypoStage } = makeCard(typoGrid, 'InteractiveBehaviour: lineHeight, textAlign, textTransform, fontStyle', 'Typography', true);
+      mount(
+        ibTypoStage,
+        UI.createCard(
+          'rectangle',
+          {
+            content: 'Right-aligned uppercase italic card text with 1.7 line-height.',
+            dimensions: { width: '100%', height: 'auto' },
+            interactive: false,
+            typography: {
+              lineHeight: 1.7,
+              textAlign: 'right',
+              textTransform: 'uppercase',
+              fontStyle: 'italic',
+            },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        ibTypoStage,
+        UI.createButton(
+          'rectangle',
+          {
+            content: 'centered capitalized button',
+            dimensions: { width: '100%', height: 48 },
+            typography: {
+              lineHeight: 1.4,
+              textAlign: 'center',
+              textTransform: 'capitalize',
+              fontStyle: 'italic',
+            },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+
+      makeSubhead(sec3, 'Banner Sizes, Object-Array Table (Mobile Scroll) & Form Events');
+      const btfGrid = makeGrid(sec3, true);
+
+      // 3C: Banner sizes fixed, compact, auto
+      const { stage: bannerStage } = makeCard(btfGrid, 'Banner: size "fixed", "compact", and "auto" (long wrapping)', 'Banner', true);
+      const bannerTheme = isDark ? 'dark' : 'light';
+      mount(
+        bannerStage,
+        UI.createBanner(
+          'success',
+          {
+            size: 'fixed',
+            theme: bannerTheme,
+            closable: false,
+            content: 'Fixed size banner (175px default height).',
+            dimensions: { width: '100%' },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        bannerStage,
+        UI.createBanner(
+          'pending',
+          {
+            size: 'compact',
+            theme: bannerTheme,
+            closable: false,
+            content: 'Compact size banner (112px height).',
+            dimensions: { width: '100%' },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+      mount(
+        bannerStage,
+        UI.createBanner(
+          'failure',
+          {
+            size: 'auto',
+            theme: bannerTheme,
+            closable: false,
+            content: 'Auto-height banner with a long wrapping message so every word expands vertically inside the message region without clipping or horizontal overflow on desktop or 390px mobile.',
+            dimensions: { width: '100%' },
+            reference: false,
+          },
+          { autoAppend: false }
+        )
+      );
+
+      // 3D: Table with columns: [{ key, header, fallback }] projecting user objects + mobile scroll
+      const { stage: tableStage } = makeCard(btfGrid, 'Table: Object-Array Projection & Mobile Horizontal Scroll (.fw-table__content)', 'Table', true);
+      const tableWrap = document.createElement('div');
+      tableWrap.className = 'audit-narrow-wrap';
+      const userTable = UI.createTable(
+        'rectangle',
+        {
+          striped: true,
+          hoverable: true,
+          caption: 'Workspace Directory (scrolls inside .fw-table__content on narrow viewports)',
+          dimensions: { width: '100%' },
+          colWidths: [110, 170, 95, 110, 95],
+          columns: [
+            { key: 'name', header: 'Name', fallback: 'Unnamed' },
+            { key: 'email', header: 'Email', fallback: 'No email' },
+            { key: 'role', header: 'Role', fallback: 'Member' },
+            { key: 'team.name', header: 'Team', fallback: 'Unassigned' },
+            { key: 'status', header: 'Status', fallback: 'Pending' },
+          ],
+          data: [
+            { name: 'Ada Lovelace', email: 'ada@analytical.io', role: 'Admin', team: { name: 'Core Engine' }, status: 'Active' },
+            { name: 'Grace Hopper', email: 'grace@compiler.dev', role: 'Editor', team: { name: 'Runtime' }, status: 'Active' },
+            { name: 'Alan Turing', email: null, role: undefined, team: {}, status: null },
+          ],
+        },
+        { autoAppend: false }
+      );
+      tableWrap.appendChild(userTable.getElement());
+      createdRefs.push(userTable);
+      tableStage.appendChild(tableWrap);
+
+      // 3E: Form using attributes.events (submit, invalid, change) + Input lowercase keydown logger
+      const { stage: formStage } = makeCard(btfGrid, 'Form: attributes.events (submit, invalid, change) + Input keydown Logger', 'Form & Events', true);
+      const eventLogRef = UI.createText(
+        'default',
+        {
+          tag: 'p',
+          content: 'Event log: ready (type in input, change select, or submit).',
+          'data-testid': 'form-event-log',
+          css: {
+            padding: '10px 12px',
+            borderRadius: '8px',
+            border: `1px solid ${palette.strokeMuted}`,
+            background: palette.surfaceAlt,
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+            fontSize: '0.82rem',
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+      createdRefs.push(eventLogRef);
+
+      const eventHistory = [];
+      const pushEventLog = (msg) => {
+        eventHistory.unshift(msg);
+        if (eventHistory.length > 4) eventHistory.length = 4;
+        eventLogRef.setText(eventHistory.join(' | '));
+      };
+
+      const formRef = UI.createForm(
+        'default',
+        {
+          name: 'editor_ready_form',
+          preventDefault: true,
+          css: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            width: '100%',
+          },
+          events: {
+            submit: (_e, values) => {
+              pushEventLog(`submit: ${JSON.stringify(values)}`);
+            },
+            invalid: (e) => {
+              pushEventLog(`invalid: ${e.target?.name || e.target?.tagName || 'field'}`);
+            },
+            change: (e, values) => {
+              pushEventLog(`change(${e.target?.name || 'field'}): ${JSON.stringify(values)}`);
+            },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const formInput = UI.createInput(
+        'rectangle',
+        {
+          name: 'username',
+          label: 'Username',
+          required: true,
+          placeholder: 'Type here (lowercase keydown logged)…',
+          dimensions: { width: '100%', height: 44 },
+          actions: {
+            keydown: (e) => {
+              pushEventLog(`keydown: "${e.key}"`);
+            },
+          },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const formSelect = UI.createSelect(
+        'rectangle',
+        {
+          name: 'accessRole',
+          label: 'Role',
+          options: ['Editor', 'Reviewer', 'Owner'],
+          value: 'Editor',
+          dimensions: { width: '100%', height: 44 },
+          reference: false,
+        },
+        { autoAppend: false }
+      );
+
+      const formActionsRow = UI.createRow(
+        'default',
+        {
+          gap: 8,
+          wrap: true,
+          dimensions: { width: '100%' },
+          children: [
+            {
+              component: 'button',
+              variant: 'pill',
+              type: 'submit',
+              content: 'Submit Form',
+            },
+            {
+              component: 'button',
+              variant: 'rectangle',
+              type: 'button',
+              content: 'Check Invalid',
+              fill: palette.surfaceAlt,
+              stroke: { colors: palette.strokeMuted, widths: 1.5 },
+              events: {
+                click: () => formRef.reportValidity(),
+              },
+            },
+          ],
+        },
+        { autoAppend: false }
+      );
+
+      formRef.append(formInput);
+      formRef.append(formSelect);
+      formRef.append(formActionsRow);
+      createdRefs.push(formInput, formSelect, formActionsRow);
+
+      mount(formStage, formRef);
+      formStage.appendChild(eventLogRef.getElement());
+    }
+
+    // Metrics helper for browser verification
+    window.__collectAuditMetrics = () => {
+      const overflowEls = [];
+      for (const el of document.querySelectorAll('.fw-grid, .fw-stack, .fw-dynamic, .fw-loader, .fw-btn, .fw-card, .fw-input, .fw-textarea, .fw-select, .fw-checkbox, .fw-radio, .fw-table, .fw-dialog, .fw-banner, .fw-text, .fw-form, .fw-row, .fw-column, .audit-card')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.right > window.innerWidth + 1.5) {
+          overflowEls.push({
+            tag: el.tagName,
+            cls: el.className,
+            right: Math.round(r.right),
+            innerWidth: window.innerWidth,
+          });
+        }
+      }
+      return {
+        batch: activeBatch,
+        theme: isDark ? 'dark' : 'light',
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        hasHorizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        overflowEls,
+        errors: [...window.__auditErrors],
+      };
+    };
+
+    const statusEl = document.getElementById('audit-status');
+    const refreshStatus = () => {
+      const m = window.__collectAuditMetrics();
+      statusEl.textContent = `Batch ${m.batch} | Theme: ${m.theme} | Viewport: ${m.innerWidth}px | scrollWidth: ${m.scrollWidth}px | Overflow: ${m.hasHorizontalOverflow ? 'YES' : 'NO'} | Errors: ${m.errors.length}`;
+    };
+    setTimeout(refreshStatus, 250);
+    window.addEventListener('resize', refreshStatus);
+  </script>
+</body>
+</html>

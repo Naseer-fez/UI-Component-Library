@@ -1,0 +1,1643 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Interactive &amp; Media Visual &amp; Functional Audit (Group 2)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --audit-bg: #f8fafc;
+      --audit-surface: #ffffff;
+      --audit-border: #e2e8f0;
+      --audit-text: #0f172a;
+      --audit-muted: #475569;
+      --audit-accent: #2563eb;
+      --audit-badge-bg: #eff6ff;
+      --audit-badge-fg: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      --audit-bg: #0f172a;
+      --audit-surface: #1e293b;
+      --audit-border: #334155;
+      --audit-text: #f8fafc;
+      --audit-muted: #94a3b8;
+      --audit-accent: #38bdf8;
+      --audit-badge-bg: #0c4a6e;
+      --audit-badge-fg: #bae6fd;
+    }
+
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      background-color: var(--audit-bg);
+      color: var(--audit-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: clamp(10px, 2.5vw, 24px);
+    }
+
+    .audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .audit-header__title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .audit-header__subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--audit-muted);
+    }
+
+    .audit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .audit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      color: var(--audit-text);
+      cursor: pointer;
+    }
+
+    .audit-btn--active {
+      border-color: var(--audit-accent);
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+    }
+
+    .audit-batch {
+      margin-bottom: 28px;
+      min-width: 0;
+    }
+
+    .audit-batch__heading {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .audit-subhead {
+      margin: 18px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-grid--wide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-card {
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 10px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .audit-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--audit-border);
+      font-size: 0.78rem;
+      color: var(--audit-muted);
+      min-width: 0;
+    }
+
+    .audit-card__label {
+      font-weight: 600;
+      color: var(--audit-text);
+      word-break: break-word;
+    }
+
+    .audit-card__tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .audit-stage {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 90px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-stage--roomy {
+      padding: 28px;
+      min-height: 140px;
+    }
+
+    .audit-stage--col {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .audit-note {
+      font-size: 0.75rem;
+      color: var(--audit-muted);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .audit-neighbor-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px dashed var(--audit-border);
+      font-size: 0.75rem;
+      color: var(--audit-muted);
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Interactive &amp; Media Audit Harness (Group 2)</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="A" href="?batch=A">Batch A (Button)</a>
+      <a class="audit-btn" data-batch-link="B" href="?batch=B">Batch B (Card &amp; Banner)</a>
+      <a class="audit-btn" data-batch-link="C" href="?batch=C">Batch C (Link)</a>
+      <a class="audit-btn" data-batch-link="D" href="?batch=D">Batch D (Image)</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const rawBatch = (params.get('batch') || 'all').toUpperCase();
+    const activeBatch = ['A', 'B', 'C', 'D'].includes(rawBatch) ? rawBatch : 'all';
+    const rawTheme = (params.get('theme') || 'light').toLowerCase();
+    const initialTheme = rawTheme === 'dark' ? 'dark' : 'light';
+
+    // Apply theme BEFORE constructing any components
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.classList.toggle('dark', initialTheme === 'dark');
+
+    // Sync header controls
+    document.querySelectorAll('[data-batch-link]').forEach((a) => {
+      const b = a.getAttribute('data-batch-link');
+      a.href = `?batch=${b}&theme=${initialTheme}`;
+      if (b === activeBatch) a.classList.add('audit-btn--active');
+    });
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    function syncThemeBtn() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      themeBtn.textContent = cur === 'dark' ? 'Theme: Dark (Switch)' : 'Theme: Light (Switch)';
+      document.querySelectorAll('[data-batch-link]').forEach((a) => {
+        const b = a.getAttribute('data-batch-link');
+        a.href = `?batch=${b}&theme=${cur}`;
+      });
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.body.classList.toggle('dark', next === 'dark');
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('theme', next);
+      window.history.replaceState({}, '', nextUrl.toString());
+      syncThemeBtn();
+    });
+
+    // Install error & warning capture BEFORE loading UI.js / creating components
+    const auditErrors = [];
+    const probeErrors = [];
+    let inNegativeProbe = false;
+
+    const origError = console.error.bind(console);
+    const origWarn = console.warn.bind(console);
+
+    console.error = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.error', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.error', message: msg });
+      }
+      origError(...args);
+    };
+
+    console.warn = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.warn', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.warn', message: msg });
+      }
+      origWarn(...args);
+    };
+
+    window.addEventListener('error', (event) => {
+      const msg = event?.message || String(event);
+      auditErrors.push({
+        type: msg.includes('ResizeObserver') ? 'ResizeObserver' : 'window.error',
+        message: msg,
+      });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      auditErrors.push({
+        type: 'unhandledrejection',
+        message: String(event?.reason || event),
+      });
+    });
+
+    import { UI } from '../UI.js';
+    import { Button, Card } from '../Components/Core/Gateway.js';
+
+    const root = document.getElementById('audit-root');
+    const trackedComponents = [];
+    const adoptionChecks = {};
+    const liveUpdateChecks = {};
+    const bannerThemeChecks = [];
+    const negativeProbeChecks = {};
+    const probeTargets = {};
+
+    function createBatchSection(id, title) {
+      const sec = document.createElement('section');
+      sec.className = 'audit-batch';
+      sec.id = id;
+      const h = document.createElement('h2');
+      h.className = 'audit-batch__heading';
+      h.textContent = title;
+      sec.appendChild(h);
+      root.appendChild(sec);
+      return sec;
+    }
+
+    function createSubGrid(parent, subTitle, wide = false) {
+      const h = document.createElement('h3');
+      h.className = 'audit-subhead';
+      h.textContent = subTitle;
+      parent.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = wide ? 'audit-grid--wide' : 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function createSampleCard(grid, label, tagText = '', opts = {}) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-card__meta';
+      const lbl = document.createElement('span');
+      lbl.className = 'audit-card__label';
+      lbl.textContent = label;
+      meta.appendChild(lbl);
+
+      if (tagText) {
+        const tag = document.createElement('span');
+        tag.className = 'audit-card__tag';
+        tag.textContent = tagText;
+        meta.appendChild(tag);
+      }
+
+      const stage = document.createElement('div');
+      stage.className = `audit-stage${opts.roomy ? ' audit-stage--roomy' : ''}${opts.col ? ' audit-stage--col' : ''}`;
+
+      card.appendChild(meta);
+      card.appendChild(stage);
+      grid.appendChild(card);
+      return { card, stage };
+    }
+
+    function mountToStage(stage, elOrRef) {
+      if (!elOrRef) return null;
+      const el = typeof elOrRef.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (el instanceof Node) stage.appendChild(el);
+      return el;
+    }
+
+    function trackComponent(id, component, variant, elOrRef, expectedDims = {}) {
+      const el = typeof elOrRef?.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (!el) return null;
+      el.setAttribute('data-audit-id', id);
+      trackedComponents.push({
+        id,
+        component,
+        variant,
+        el,
+        ref: typeof elOrRef?.getElement === 'function' ? elOrRef : null,
+        expectedW: typeof expectedDims.width === 'number' ? expectedDims.width : null,
+        expectedH: typeof expectedDims.height === 'number' ? expectedDims.height : null,
+      });
+      return el;
+    }
+
+    function svgUri(svgBody) {
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svgBody)}`;
+    }
+
+    // Deterministic offline SVG assets across 3 aspect ratios (1:1, 2:1, 1:2)
+    const IMG_1_1 = svgUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">` +
+      `<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>` +
+      `<rect width="120" height="120" fill="url(#g1)"/>` +
+      `<rect x="4" y="4" width="112" height="112" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 4"/>` +
+      `<circle cx="60" cy="48" r="20" fill="#f8fafc"/>` +
+      `<path d="M26 108 C26 82 94 82 94 108" fill="#f8fafc"/>` +
+      `<text x="60" y="18" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1:1</text>` +
+      `</svg>`
+    );
+
+    const IMG_2_1 = svgUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">` +
+      `<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs>` +
+      `<rect width="240" height="120" fill="url(#g2)"/>` +
+      `<rect x="4" y="4" width="232" height="112" fill="none" stroke="#fef08a" stroke-width="4"/>` +
+      `<circle cx="48" cy="42" r="18" fill="#fde047"/>` +
+      `<polygon points="10,116 95,48 165,116" fill="#7c2d12" opacity="0.85"/>` +
+      `<polygon points="110,116 175,58 232,116" fill="#4c1d95" opacity="0.85"/>` +
+      `<text x="120" y="24" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2:1 LANDSCAPE</text>` +
+      `</svg>`
+    );
+
+    const IMG_1_2 = svgUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200" viewBox="0 0 100 200">` +
+      `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>` +
+      `<rect width="100" height="200" fill="url(#g3)"/>` +
+      `<rect x="4" y="4" width="92" height="192" fill="none" stroke="#ffffff" stroke-width="4"/>` +
+      `<circle cx="50" cy="100" r="28" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3"/>` +
+      `<text x="50" y="24" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TOP</text>` +
+      `<text x="50" y="104" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1:2</text>` +
+      `<text x="50" y="186" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">BOT</text>` +
+      `</svg>`
+    );
+
+    const IMG_ALT = svgUri(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">` +
+      `<rect width="120" height="120" fill="#f59e0b"/>` +
+      `<polygon points="60,12 108,60 60,108 12,60" fill="#1e293b"/>` +
+      `<text x="60" y="64" font-family="sans-serif" font-size="14" font-weight="700" fill="#fef08a" text-anchor="middle">SWAPPED</text>` +
+      `</svg>`
+    );
+
+    // =========================================================================
+    // BATCH A — BUTTON & PIZZABUTTON
+    // =========================================================================
+    function renderBatchA() {
+      const sec = createBatchSection('batch-A', 'Batch A — Button & PizzaButton (Shapes, Sizes, Slots, States & Ripple)');
+
+      // A1: Raw Button + ShapedButton + PizzaButton at fixed & auto sizes
+      const gridShapes = createSubGrid(sec, 'A1. Raw Button, ShapedButton (rectangle, pill, circle, hexagon, star) & PizzaButton');
+
+      {
+        const { stage } = createSampleCard(gridShapes, 'Raw new Button(...) (auto)', 'Raw');
+        const rawBtn = new Button({
+          content: 'Raw Button',
+          css: {
+            border: '2px solid currentColor',
+            borderRadius: '6px',
+            padding: '10px 16px',
+            background: initialTheme === 'dark' ? '#1e293b' : '#e2e8f0',
+            color: initialTheme === 'dark' ? '#f8fafc' : '#0f172a',
+          },
+          reference: false,
+        });
+        rawBtn.validateAndRender();
+        const ref = rawBtn.getReference();
+        mountToStage(stage, ref);
+        trackComponent('A1-raw-button', 'Button', 'raw', ref);
+      }
+
+      const shapeSpecs = [
+        { shape: 'rectangle', dims: { width: 160, height: 64 }, key: '160x64' },
+        { shape: 'rectangle', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+        { shape: 'pill', dims: { width: 160, height: 64 }, key: '160x64' },
+        { shape: 'pill', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+        { shape: 'circle', dims: { width: 100, height: 100 }, key: '100x100' },
+        { shape: 'circle', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+        { shape: 'hexagon', dims: { width: 160, height: 64 }, key: '160x64' },
+        { shape: 'hexagon', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+        { shape: 'star', dims: { width: 100, height: 100 }, key: '100x100' },
+        { shape: 'star', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+        { shape: 'pizza', dims: { width: 100, height: 100 }, key: '100x100' },
+        { shape: 'pizza', dims: { width: 'auto', height: 'auto' }, key: 'auto' },
+      ];
+
+      for (const spec of shapeSpecs) {
+        const id = `A1-${spec.shape}-${spec.key}`;
+        const { stage } = createSampleCard(
+          gridShapes,
+          `${spec.shape} (${spec.key})`,
+          spec.shape === 'pizza' ? 'PizzaButton' : 'ShapedButton',
+          { roomy: spec.shape === 'star' || spec.shape === 'pizza' }
+        );
+        const ref = UI.createButton(spec.shape, {
+          content: spec.shape,
+          dimensions: spec.dims,
+          fill: '#2563eb',
+          stroke: { widths: 2 },
+          shadow: '0 4px 10px rgba(0,0,0,0.2)',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(id, spec.shape === 'pizza' ? 'PizzaButton' : 'ShapedButton', spec.shape, ref, spec.dims);
+      }
+
+      // A2: Long labels in fixed (160x64) & auto buttons
+      const gridLong = createSubGrid(sec, 'A2. Long Label Handling (Fixed 160x64 vs Auto)');
+      const longLabel = 'Confirm & Deploy Production Cluster Configuration';
+      for (const [shape, dims, key] of [
+        ['rectangle', { width: 160, height: 64 }, '160x64'],
+        ['rectangle', { width: 'auto', height: 'auto' }, 'auto'],
+        ['pill', { width: 160, height: 64 }, '160x64'],
+        ['pill', { width: 'auto', height: 'auto' }, 'auto'],
+        ['hexagon', { width: 160, height: 64 }, '160x64'],
+        ['circle', { width: 100, height: 100 }, '100x100'],
+      ]) {
+        const id = `A2-long-${shape}-${key}`;
+        const { stage } = createSampleCard(gridLong, `Long label ${shape} (${key})`, 'Overflow');
+        const ref = UI.createButton(shape, {
+          content: longLabel,
+          dimensions: dims,
+          fill: '#4f46e5',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(id, 'ShapedButton', `${shape}-long`, ref, dims);
+      }
+
+      // A3: Slots (icon left/right, badge, loading spinner)
+      const gridSlots = createSubGrid(sec, 'A3. Slots: Left Icon, Right Icon, Badge & Loading Spinner');
+      {
+        const { stage } = createSampleCard(gridSlots, 'Left icon + badge (pill)', 'Slots');
+        const ref = UI.createButton('pill', {
+          content: 'Inbox',
+          icon: '★',
+          iconPosition: 'left',
+          badge: 12,
+          dimensions: { width: 'auto', height: 'auto' },
+          fill: '#0284c7',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-icon-left-badge', 'ShapedButton', 'pill-slots', ref);
+      }
+      {
+        const { stage } = createSampleCard(gridSlots, 'Right icon + badge (rectangle)', 'Slots');
+        const ref = UI.createButton('rectangle', {
+          content: 'Next',
+          icon: '→',
+          iconPosition: 'right',
+          badge: 'NEW',
+          dimensions: { width: 160, height: 64 },
+          fill: '#0d9488',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-icon-right-badge', 'ShapedButton', 'rect-slots', ref, { width: 160, height: 64 });
+      }
+      {
+        const { stage } = createSampleCard(gridSlots, 'Loading spinner (loading: true)', 'Spinner');
+        const ref = UI.createButton('pill', {
+          content: 'Deploying…',
+          loading: true,
+          dimensions: { width: 160, height: 56 },
+          fill: '#7c3aed',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A3-loading', 'ShapedButton', 'loading', ref, { width: 160, height: 56 });
+      }
+
+      // A4: States & Interactions (disabled, toggle, hoverPull/clickPress/ripple, href)
+      const gridStates = createSubGrid(sec, 'A4. States & Interactions (disabled, toggle, hover/press/ripple, href)');
+      {
+        const { stage } = createSampleCard(gridStates, 'Disabled button (disabled: true)', 'Disabled');
+        let disabledClicks = 0;
+        const ref = UI.createButton('rectangle', {
+          content: 'Disabled',
+          disabled: true,
+          dimensions: { width: 160, height: 54 },
+          fill: '#475569',
+          stroke: { widths: 2 },
+          events: { click: () => { disabledClicks += 1; } },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A4-disabled', 'ShapedButton', 'disabled', ref, { width: 160, height: 54 });
+        probeTargets.disabledBtn = { ref, getClicks: () => disabledClicks };
+      }
+      {
+        const { stage } = createSampleCard(gridStates, 'Toggle button (pressed: false)', 'Toggle');
+        const ref = UI.createButton('pill', {
+          content: 'Bookmark',
+          toggle: true,
+          pressed: false,
+          dimensions: { width: 160, height: 54 },
+          fill: '#1d4ed8',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A4-toggle', 'ShapedButton', 'toggle', ref, { width: 160, height: 54 });
+        probeTargets.toggleBtn = ref;
+      }
+      {
+        const { stage } = createSampleCard(gridStates, 'HoverPull + ClickPress + Ripple (pill & hexagon) + Neighbor', 'Motion', { roomy: true });
+        const pillRef = UI.createButton('pill', {
+          content: 'Ripple Pill',
+          dimensions: { width: 150, height: 56 },
+          fill: '#2563eb',
+          stroke: { colors: '#93c5fd', widths: 2 },
+          shadow: '0 4px 12px rgba(37, 99, 235, 0.35)',
+          behaviour: { hoverPull: true, clickPress: true, ripple: true, rippleDuration: 600 },
+          reference: false,
+        });
+        const hexRef = UI.createButton('hexagon', {
+          content: 'Ripple Hex',
+          dimensions: { width: 150, height: 64 },
+          fill: '#db2777',
+          stroke: { colors: '#fbcfe8', widths: 2 },
+          shadow: '0 4px 12px rgba(219, 39, 119, 0.35)',
+          behaviour: { hoverPull: true, clickPress: true, ripple: true, rippleDuration: 600 },
+          reference: false,
+        });
+        const neighbor = document.createElement('span');
+        neighbor.className = 'audit-neighbor-pill';
+        neighbor.textContent = 'Neighbor';
+        mountToStage(stage, pillRef);
+        stage.appendChild(neighbor);
+        mountToStage(stage, hexRef);
+        trackComponent('A4-ripple-pill', 'ShapedButton', 'pill-ripple', pillRef, { width: 150, height: 56 });
+        trackComponent('A4-ripple-hex', 'ShapedButton', 'hexagon-ripple', hexRef, { width: 150, height: 64 });
+        probeTargets.ripplePill = pillRef;
+        probeTargets.rippleHex = hexRef;
+        probeTargets.rippleNeighbor = neighbor;
+      }
+      {
+        const { stage } = createSampleCard(gridStates, 'PizzaButton Ripple Check (pizza)', 'Ripple', { roomy: true });
+        const pizzaRippleRef = UI.createButton('pizza', {
+          content: 'Slice',
+          dimensions: { width: 110, height: 110 },
+          fill: '#ea580c',
+          stroke: { colors: '#fed7aa', widths: 2 },
+          behaviour: { hoverPull: true, clickPress: true, ripple: true, rippleDuration: 600 },
+          reference: false,
+        });
+        mountToStage(stage, pizzaRippleRef);
+        trackComponent('A4-ripple-pizza', 'PizzaButton', 'pizza-ripple', pizzaRippleRef, { width: 110, height: 110 });
+        probeTargets.ripplePizza = pizzaRippleRef;
+      }
+      {
+        const { stage } = createSampleCard(gridStates, 'Button href link mode (#btn-link, _blank)', 'href');
+        const ref = UI.createButton('rectangle', {
+          content: 'Open Docs',
+          href: '#btn-link',
+          target: '_blank',
+          dimensions: { width: 160, height: 54 },
+          fill: '#0f766e',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('A4-href', 'ShapedButton', 'href', ref, { width: 160, height: 54 });
+      }
+    }
+
+    // =========================================================================
+    // BATCH B — CARD & BANNER
+    // =========================================================================
+    function renderBatchB() {
+      const sec = createBatchSection('batch-B', 'Batch B — Card & Banner (Shapes, 5-Point Slots, Nesting, href & 4 Banners)');
+
+      // B1: Raw Card, MegaCard, and ShapedCard variants
+      const gridCards = createSubGrid(sec, 'B1. Raw Card, MegaCard ("card") & ShapedCard (paper, oil, 3dsquare, cloud, halfbox, rectangle)', true);
+      {
+        const { stage } = createSampleCard(gridCards, 'Raw new Card(...) (unshaped)', 'Raw');
+        const rawCard = new Card({
+          content: 'Raw unshaped Card container with wrapped body copy.',
+          css: {
+            border: '1px solid var(--audit-border)',
+            borderRadius: '8px',
+            padding: '14px',
+            maxWidth: '280px',
+          },
+          reference: false,
+        });
+        rawCard.validateAndRender();
+        const ref = rawCard.getReference();
+        mountToStage(stage, ref);
+        trackComponent('B1-raw-card', 'Card', 'raw', ref);
+      }
+
+      {
+        const { stage } = createSampleCard(gridCards, 'MegaCard ("card" -> rectangle)', 'MegaCard');
+        const ref = UI.createCard('card', {
+          content: 'MegaCard default rectangle surface',
+          dimensions: { width: 260, height: 110 },
+          fill: initialTheme === 'dark' ? '#1e3a8a' : '#dbeafe',
+          stroke: { widths: 2 },
+          shadow: '0 6px 14px rgba(0,0,0,0.16)',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B1-megacard', 'MegaCard', 'card', ref, { width: 260, height: 110 });
+      }
+
+      const cardShapes = ['paper', 'oil', '3dsquare', 'cloud', 'halfbox', 'rectangle'];
+      for (const shape of cardShapes) {
+        const { stage } = createSampleCard(gridCards, `ShapedCard (${shape})`, 'ShapedCard', { roomy: true });
+        const ref = UI.createCard(shape, {
+          content: `${shape} card`,
+          dimensions: { width: 220, height: 130 },
+          fill: initialTheme === 'dark' ? '#334155' : '#e0f2fe',
+          stroke: { widths: 2 },
+          shadow: '0 6px 14px rgba(0,0,0,0.18)',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(`B1-shape-${shape}`, 'ShapedCard', shape, ref, { width: 220, height: 130 });
+      }
+
+      // B2: 5-point slots in ballot & left-right layouts (fixed 360px & responsive narrow)
+      const gridSlots = createSubGrid(sec, 'B2. 5-Point Slots (top, left, center, right, bottom) — Ballot & Left-Right', true);
+      const slotPayload = {
+        top: { variant: 'default', content: 'HEADER SLOT', typography: { fontSize: '12px', fontWeight: '700' } },
+        left: '◀ Left',
+        center: 'Center Primary Content Area',
+        right: 'Right ▶',
+        bottom: 'Footer Status: Ready',
+      };
+
+      for (const [dir, w] of [
+        ['ballot', 360],
+        ['ballot', 'auto'],
+        ['left-right', 360],
+        ['left-right', 'auto'],
+      ]) {
+        const key = `${dir}-${w}`;
+        const { stage } = createSampleCard(gridSlots, `5-Point Slots (${dir}, width: ${w})`, dir, { roomy: true });
+        const ref = UI.createCard('rectangle', {
+          layout: { direction: dir, gap: 10 },
+          slot: slotPayload,
+          dimensions: { width: w, height: 'auto' },
+          fill: initialTheme === 'dark' ? '#1e293b' : '#f1f5f9',
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(`B2-slots-${key}`, 'ShapedCard', key, ref, typeof w === 'number' ? { width: w } : {});
+      }
+
+      // B3: Nested Card-in-Card + clickable + href
+      const gridNested = createSubGrid(sec, 'B3. Nested Card-in-Card, Clickable Toggle & href Link Mode', true);
+      {
+        const { stage } = createSampleCard(gridNested, 'Nested Card-in-Card (oil & halfbox + nested button)', 'Nested', { roomy: true });
+        let parentClicks = 0;
+        let childBtnClicks = 0;
+        const innerBtn = UI.createButton('pill', {
+          content: 'Nested Action',
+          dimensions: { width: 130, height: 44 },
+          fill: '#2563eb',
+          stroke: { widths: 2 },
+          events: { click: () => { childBtnClicks += 1; } },
+          reference: false,
+        });
+
+        const ref = UI.createCard('card', {
+          toggle: true,
+          pressed: false,
+          dimensions: { width: 320, height: 'auto' },
+          fill: initialTheme === 'dark' ? '#0f172a' : '#f8fafc',
+          stroke: { colors: '#38bdf8', widths: 2 },
+          behaviour: { hoverPull: true, clickPress: true, ripple: true },
+          events: { click: () => { parentClicks += 1; } },
+          slot: {
+            top: 'Parent Clickable Card (toggle)',
+            left: {
+              component: 'card',
+              variant: 'oil',
+              content: 'Oil Child',
+              dimensions: { width: 110, height: 80 },
+              fill: '#0ea5e9',
+              stroke: { widths: 2 },
+            },
+            right: {
+              component: 'card',
+              variant: 'halfbox',
+              content: 'Halfbox',
+              dimensions: { width: 110, height: 80 },
+              fill: '#8b5cf6',
+              stroke: { widths: 2 },
+              behaviour: { hoverPull: false },
+            },
+            bottom: innerBtn,
+          },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B3-nested-card', 'MegaCard', 'nested', ref, { width: 320 });
+        probeTargets.nestedCard = {
+          ref,
+          innerBtn,
+          getParentClicks: () => parentClicks,
+          getChildBtnClicks: () => childBtnClicks,
+        };
+      }
+
+      {
+        const { stage } = createSampleCard(gridNested, 'Card href Link Mode (#card-nav, _blank) + Live setHref', 'href', { roomy: true });
+        const ref = UI.createCard('rectangle', {
+          content: 'Interactive Link Card (Tab to focus)',
+          href: '#card-nav',
+          target: '_blank',
+          dimensions: { width: 280, height: 96 },
+          fill: initialTheme === 'dark' ? '#064e3b' : '#d1fae5',
+          stroke: { colors: '#10b981', widths: 2 },
+          behaviour: { hoverPull: true, clickPress: true },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B3-card-href', 'ShapedCard', 'href', ref, { width: 280, height: 96 });
+        probeTargets.cardHref = ref;
+      }
+
+      // B4: All 4 Banner variants (short, long + action buttons, closable, omitted theme probe)
+      const gridBanners = createSubGrid(sec, 'B4. Banners (success, failure, pending, pause — Short, Long+Buttons & Closable)', true);
+      const variants = ['success', 'failure', 'pending', 'pause'];
+      for (const variant of variants) {
+        {
+          const { stage } = createSampleCard(gridBanners, `Banner (${variant}) — Short`, variant);
+          const ref = UI.createBanner(variant, {
+            theme: initialTheme,
+            content: `${variant.toUpperCase()}: Operation state updated.`,
+            closable: true,
+            reference: false,
+          });
+          const el = mountToStage(stage, ref);
+          trackComponent(`B4-${variant}-short`, 'Banner', variant, ref);
+          if (el) {
+            bannerThemeChecks.push({
+              id: `B4-${variant}-short`,
+              passedThemeAttr: initialTheme,
+              renderedDataTheme: el.getAttribute('data-theme'),
+              ambientTheme: initialTheme,
+            });
+          }
+        }
+        {
+          const { stage } = createSampleCard(gridBanners, `Banner (${variant}) — Long + Action Button`, variant);
+          let actionClicks = 0;
+          const actionBtn = UI.createButton('pill', {
+            content: 'Retry',
+            dimensions: { width: 72, height: 32 },
+            fill: '#1e293b',
+            stroke: { colors: '#ffffff', widths: 1.5 },
+            events: { click: () => { actionClicks += 1; } },
+            reference: false,
+          });
+          const ref = UI.createBanner(variant, {
+            theme: initialTheme,
+            content: [
+              `Long wrapping ${variant} notice: deployment pipeline waiting for verification check. `,
+              actionBtn,
+            ],
+            closable: true,
+            reference: false,
+          });
+          mountToStage(stage, ref);
+          trackComponent(`B4-${variant}-long`, 'Banner', `${variant}-long`, ref);
+          if (variant === 'failure') {
+            probeTargets.bannerWithAction = {
+              ref,
+              actionBtn,
+              getActionClicks: () => actionClicks,
+            };
+          }
+        }
+      }
+
+      // Isolated dismissible Banner + omitted-theme probe
+      {
+        const { stage } = createSampleCard(gridBanners, 'Isolated Dismissible Banner (closable: true)', 'Close Probe');
+        let closeFired = 0;
+        const ref = UI.createBanner('success', {
+          theme: initialTheme,
+          content: 'Click × to dismiss this banner cleanly.',
+          closable: true,
+          onClose: () => { closeFired += 1; },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('B4-dismissible', 'Banner', 'dismissible', ref);
+        probeTargets.dismissBanner = { ref, getCloseFired: () => closeFired };
+      }
+      {
+        const { stage } = createSampleCard(gridBanners, 'Banner Omitting theme Prop (Ambient Probe)', 'Theme Probe');
+        const ref = UI.createBanner('pending', {
+          content: 'Banner created without explicit theme prop.',
+          closable: false,
+          reference: false,
+        });
+        const el = mountToStage(stage, ref);
+        trackComponent('B4-omitted-theme', 'Banner', 'omitted-theme', ref);
+        if (el) {
+          bannerThemeChecks.push({
+            id: 'B4-omitted-theme',
+            passedThemeAttr: undefined,
+            renderedDataTheme: el.getAttribute('data-theme'),
+            ambientTheme: initialTheme,
+            ignoredAmbientDarkTheme: initialTheme === 'dark' && el.getAttribute('data-theme') !== 'dark',
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // BATCH C — LINK & SHAPEDLINK
+    // =========================================================================
+    function renderBatchC() {
+      const sec = createBatchSection('batch-C', 'Batch C — Link & ShapedLink (Underline Modes, Disabled, Adoption, Live Updates & Probes)');
+
+      // C1: Raw Link variants & adoption
+      const gridRaw = createSubGrid(sec, 'C1. Raw Link ("default") — Underline Modes, Disabled, External & Adopted #nav-link');
+      for (const ul of ['always', 'hover', 'none']) {
+        const { stage } = createSampleCard(gridRaw, `Link underline: "${ul}"`, ul);
+        const ref = UI.createLink('default', {
+          content: `Underline ${ul}`,
+          href: `#link-${ul}`,
+          underline: ul,
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(`C1-underline-${ul}`, 'Link', ul, ref);
+      }
+      {
+        const { stage } = createSampleCard(gridRaw, 'Link disabled: true', 'Disabled');
+        const ref = UI.createLink('default', {
+          content: 'Disabled Navigation Link',
+          href: '#disabled-link',
+          disabled: true,
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('C1-disabled', 'Link', 'disabled', ref);
+        probeTargets.disabledLink = ref;
+      }
+      {
+        const { stage } = createSampleCard(gridRaw, 'Link href + target: "_blank"', 'External');
+        const ref = UI.createLink('default', {
+          content: 'External Reference',
+          href: '#external-doc',
+          target: '_blank',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('C1-external', 'Link', 'external', ref);
+      }
+      {
+        const { stage } = createSampleCard(gridRaw, 'Adopted <a id="nav-link">Nav Link</a>', 'Adopted');
+        const existingA = document.createElement('a');
+        existingA.id = 'nav-link';
+        existingA.href = '#adopted-nav';
+        existingA.textContent = 'Nav Link';
+        stage.appendChild(existingA);
+
+        const ref = UI.createLink('default', {
+          element: '#nav-link',
+          underline: 'hover',
+          reference: false,
+        });
+        const adoptedEl = ref?.getElement?.();
+        adoptionChecks.navLink = {
+          count: document.querySelectorAll('#nav-link').length,
+          sameNode: adoptedEl === existingA,
+          preservedText: existingA.textContent,
+          hasFwLinkClass: existingA.classList.contains('fw-link'),
+          href: existingA.getAttribute('href'),
+        };
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent = `count=${adoptionChecks.navLink.count}, sameNode=${adoptionChecks.navLink.sameNode}, text="${adoptionChecks.navLink.preservedText}"`;
+        stage.appendChild(note);
+        trackComponent('C1-adopted-nav-link', 'Link', 'adopted', ref);
+      }
+
+      // C2: ShapedLink (pill, hexagon, rectangle) + live update probes
+      const gridShaped = createSubGrid(sec, 'C2. ShapedLink (pill, hexagon, rectangle) + Live setFill/setShape/setHref');
+      for (const shape of ['pill', 'hexagon', 'rectangle']) {
+        const { stage } = createSampleCard(gridShaped, `ShapedLink (${shape})`, shape, { roomy: true });
+        const ref = UI.createLink(shape, {
+          content: `${shape} Link`,
+          href: `#shaped-${shape}`,
+          fill: '#2563eb',
+          stroke: { colors: '#93c5fd', widths: 2 },
+          shadow: '0 4px 10px rgba(37, 99, 235, 0.28)',
+          behaviour: { hoverPull: true, clickPress: true, ripple: true },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(`C2-shaped-${shape}`, 'ShapedLink', shape, ref);
+      }
+      {
+        const { stage } = createSampleCard(gridShaped, 'Live Update Target (setFill / setShape / setHref)', 'Live Probe', { roomy: true, col: true });
+        const ref = UI.createLink('pill', {
+          content: 'Live ShapedLink',
+          href: '#initial-href',
+          fill: '#7c3aed',
+          stroke: { colors: '#ddd6fe', widths: 2 },
+          shadow: '0 4px 10px rgba(124, 58, 237, 0.3)',
+          dimensions: { width: 170, height: 48 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('C2-live-link', 'ShapedLink', 'live-target', ref, { width: 170, height: 48 });
+        probeTargets.liveShapedLink = ref;
+      }
+
+      // C3: Isolated Negative Probes — Invalid nested <a> inside Link / ShapedLink / Card[href]
+      const gridProbes = createSubGrid(sec, 'C3. Isolated Negative Probes — Nested <a> inside Link / ShapedLink / Card[href]');
+      {
+        const { stage } = createSampleCard(gridProbes, 'Nested <a> Probes (inNegativeProbe)', 'Negative Probe', { col: true });
+        inNegativeProbe = true;
+        const probes = {};
+        try {
+          const innerNativeA1 = document.createElement('a');
+          innerNativeA1.href = '#inner-native';
+          innerNativeA1.textContent = 'Inner Native A';
+          const linkWithNativeA = UI.createLink('default', {
+            href: '#outer-link',
+            content: innerNativeA1,
+            reference: false,
+          });
+          const el1 = linkWithNativeA?.getElement?.();
+          probes.linkWithNativeA_hasNestedAnchor = Boolean(el1 && el1.querySelector('a'));
+          if (el1 && el1.parentNode) el1.parentNode.removeChild(el1);
+
+          const shapedLinkWithCfgA = UI.createLink('pill', {
+            href: '#outer-shaped',
+            content: { component: 'link', variant: 'default', href: '#nested-cfg', content: 'Nested Link' },
+            reference: false,
+          });
+          const el2 = shapedLinkWithCfgA?.getElement?.();
+          probes.shapedLinkWithCfgA_hasNestedAnchor = Boolean(el2 && el2.querySelector('a'));
+          if (el2 && el2.parentNode) el2.parentNode.removeChild(el2);
+
+          const cardHrefWithNestedA = UI.createCard('rectangle', {
+            href: '#outer-card-href',
+            content: { component: 'link', variant: 'default', href: '#nested-card-link', content: 'Nested Card Link' },
+            reference: false,
+          });
+          const el3 = cardHrefWithNestedA?.getElement?.();
+          probes.cardHrefWithNestedA_hasNestedAnchor = Boolean(el3 && el3.querySelector('a'));
+          if (el3 && el3.parentNode) el3.parentNode.removeChild(el3);
+        } finally {
+          inNegativeProbe = false;
+        }
+        negativeProbeChecks.nestedAnchor = {
+          ...probes,
+          probeLogCount: probeErrors.length,
+        };
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent = `Nested <a> probe: ${JSON.stringify(negativeProbeChecks.nestedAnchor)}`;
+        stage.appendChild(note);
+      }
+    }
+
+    // =========================================================================
+    // BATCH D — IMAGE & SHAPEDIMAGE
+    // =========================================================================
+    function renderBatchD() {
+      const sec = createBatchSection('batch-D', 'Batch D — Image & ShapedImage (Aspect Ratios, objectFit, Adoption, Clipping & setSrc)');
+
+      // D1: Raw Image with objectFit: cover vs contain across 2:1 and 1:2 aspect ratios + adopted .hero-img
+      const gridRaw = createSubGrid(sec, 'D1. Raw Image ("default") — 2:1 & 1:2 objectFit cover/contain & Adopted .hero-img');
+      const rawCases = [
+        { id: 'D1-land-cover', label: '2:1 Landscape (objectFit: cover)', src: IMG_2_1, fit: 'cover', dims: { width: 160, height: 120 } },
+        { id: 'D1-land-contain', label: '2:1 Landscape (objectFit: contain)', src: IMG_2_1, fit: 'contain', dims: { width: 160, height: 120 } },
+        { id: 'D1-port-cover', label: '1:2 Portrait (objectFit: cover)', src: IMG_1_2, fit: 'cover', dims: { width: 160, height: 120 } },
+        { id: 'D1-port-contain', label: '1:2 Portrait (objectFit: contain)', src: IMG_1_2, fit: 'contain', dims: { width: 160, height: 120 } },
+      ];
+      for (const rc of rawCases) {
+        const { stage } = createSampleCard(gridRaw, rc.label, rc.fit);
+        const ref = UI.createImage('default', {
+          src: rc.src,
+          alt: rc.label,
+          objectFit: rc.fit,
+          dimensions: rc.dims,
+          css: { border: '1px solid var(--audit-border)', background: 'rgba(148,163,184,0.15)' },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(rc.id, 'Image', rc.fit, ref, rc.dims);
+      }
+      {
+        const { stage } = createSampleCard(gridRaw, 'Adopted <img class="hero-img">', 'Adopted');
+        const heroImg = document.createElement('img');
+        heroImg.className = 'hero-img';
+        heroImg.src = IMG_2_1;
+        heroImg.alt = 'Pre-existing hero image';
+        stage.appendChild(heroImg);
+
+        const ref = UI.createImage('default', {
+          element: '.hero-img',
+          objectFit: 'cover',
+          dimensions: { width: 220, height: 110 },
+          reference: false,
+        });
+        const adoptedEl = ref?.getElement?.();
+        adoptionChecks.heroImg = {
+          count: document.querySelectorAll('.hero-img').length,
+          sameNode: adoptedEl === heroImg,
+          hasFwImageClass: heroImg.classList.contains('fw-image'),
+          alt: heroImg.getAttribute('alt'),
+          objectFit: heroImg.style.objectFit,
+        };
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent = `count=${adoptionChecks.heroImg.count}, sameNode=${adoptionChecks.heroImg.sameNode}, fit=${adoptionChecks.heroImg.objectFit}`;
+        stage.appendChild(note);
+        trackComponent('D1-adopted-hero-img', 'Image', 'adopted', ref, { width: 220, height: 110 });
+      }
+
+      // D2: ShapedImage (circle 88x88, hexagon 140x110, pill 220x80, rectangle 180x110) with thick strokes & shadows
+      const gridShaped = createSubGrid(sec, 'D2. ShapedImage (circle, hexagon, pill, rectangle) — Thick Strokes, Shadows & Clipping');
+      const shapedImgCases = [
+        {
+          id: 'D2-circle-1to1',
+          label: 'circle 88x88 (1:1, stroke: 4)',
+          shape: 'circle',
+          src: IMG_1_1,
+          dims: { width: 88, height: 88 },
+          stroke: { colors: '#38bdf8', widths: 4 },
+          shadow: '0 6px 14px rgba(0,0,0,0.25)',
+        },
+        {
+          id: 'D2-circle-2to1',
+          label: 'circle 88x88 (2:1 landscape, stroke: 6)',
+          shape: 'circle',
+          src: IMG_2_1,
+          dims: { width: 88, height: 88 },
+          stroke: { colors: '#f59e0b', widths: 6 },
+          shadow: '0 6px 14px rgba(0,0,0,0.25)',
+        },
+        {
+          id: 'D2-hexagon-2to1',
+          label: 'hexagon 140x110 (2:1 landscape, stroke: 5)',
+          shape: 'hexagon',
+          src: IMG_2_1,
+          dims: { width: 140, height: 110 },
+          stroke: { colors: '#ec4899', widths: 5 },
+          shadow: '0 6px 14px rgba(236,72,153,0.3)',
+        },
+        {
+          id: 'D2-pill-1to2',
+          label: 'pill 220x80 (1:2 portrait, stroke: 4)',
+          shape: 'pill',
+          src: IMG_1_2,
+          dims: { width: 220, height: 80 },
+          stroke: { colors: '#10b981', widths: 4 },
+          shadow: '0 6px 14px rgba(16,185,129,0.28)',
+        },
+        {
+          id: 'D2-rect-cr',
+          label: 'rectangle 180x110 (cornerRadius: 16, stroke: 5)',
+          shape: 'rectangle',
+          src: IMG_2_1,
+          dims: { width: 180, height: 110 },
+          shapeCfg: { type: 'rectangle', cornerRadius: 16 },
+          stroke: { colors: '#6366f1', widths: 5 },
+          shadow: '0 6px 14px rgba(99,102,241,0.3)',
+        },
+      ];
+      for (const sc of shapedImgCases) {
+        const { stage } = createSampleCard(gridShaped, sc.label, sc.shape, { roomy: true });
+        const ref = UI.createImage(sc.shape, {
+          src: sc.src,
+          alt: sc.label,
+          dimensions: sc.dims,
+          ...(sc.shapeCfg ? { shape: sc.shapeCfg } : {}),
+          stroke: sc.stroke,
+          shadow: sc.shadow,
+          objectFit: 'cover',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent(sc.id, 'ShapedImage', sc.shape, ref, sc.dims);
+      }
+
+      // D3: Live setSrc() swap probe
+      const gridLive = createSubGrid(sec, 'D3. Live setSrc() Swap Probe on ShapedImage');
+      {
+        const { stage } = createSampleCard(gridLive, 'ShapedImage circle Live setSrc()', 'Live Probe', { roomy: true, col: true });
+        const ref = UI.createImage('circle', {
+          src: IMG_1_1,
+          alt: 'Swappable avatar',
+          dimensions: { width: 100, height: 100 },
+          stroke: { colors: '#38bdf8', widths: 4 },
+          shadow: '0 6px 14px rgba(0,0,0,0.2)',
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackComponent('D3-live-src', 'ShapedImage', 'live-setSrc', ref, { width: 100, height: 100 });
+        probeTargets.liveImage = ref;
+      }
+    }
+
+    if (activeBatch === 'all' || activeBatch === 'A') renderBatchA();
+    if (activeBatch === 'all' || activeBatch === 'B') renderBatchB();
+    if (activeBatch === 'all' || activeBatch === 'C') renderBatchC();
+    if (activeBatch === 'all' || activeBatch === 'D') renderBatchD();
+
+    document.getElementById('audit-status').textContent =
+      `Batch: ${activeBatch} | Theme: ${initialTheme} | Tracked: ${trackedComponents.length}`;
+
+    // =========================================================================
+    // Deterministic DOM Inspection & Interactive Probes API (window.__AUDIT__)
+    // =========================================================================
+    function roundRect(r) {
+      return {
+        x: Number(r.x.toFixed(2)),
+        y: Number(r.y.toFixed(2)),
+        width: Number(r.width.toFixed(2)),
+        height: Number(r.height.toFixed(2)),
+      };
+    }
+
+    function collectDefsCollisions() {
+      const ids = Array.from(document.querySelectorAll('svg defs [id]')).map((n) => n.id);
+      const counts = new Map();
+      const duplicates = [];
+      for (const id of ids) {
+        const next = (counts.get(id) || 0) + 1;
+        counts.set(id, next);
+        if (next === 2) duplicates.push(id);
+      }
+      return {
+        totalIds: ids.length,
+        uniqueIds: counts.size,
+        duplicates,
+      };
+    }
+
+    function collectTouchTargets() {
+      const els = Array.from(
+        root.querySelectorAll('button, a, [role="button"], [role="link"], .fw-banner__close')
+      ).filter((el) => {
+        if (el.closest('.audit-note')) return false;
+        // Skip decorative nested shapes inside buttons if exempt
+        if (el.closest('button') && el !== el.closest('button')) return false;
+        return true;
+      });
+      return els.map((el) => {
+        const r = el.getBoundingClientRect();
+        const width = Number(r.width.toFixed(2));
+        const height = Number(r.height.toFixed(2));
+        return {
+          auditId: el.getAttribute('data-audit-id') || el.closest('[data-audit-id]')?.getAttribute('data-audit-id') || null,
+          tag: el.tagName.toLowerCase(),
+          className: el.className,
+          width,
+          height,
+          meets44x44: width >= 44 && height >= 44,
+        };
+      });
+    }
+
+    function collectHtmlNestingViolations() {
+      const violations = [];
+      root.querySelectorAll('button button').forEach((n) => violations.push({ rule: 'button>button', id: n.closest('[data-audit-id]')?.getAttribute('data-audit-id') }));
+      root.querySelectorAll('button a[href]').forEach((n) => violations.push({ rule: 'button>a', id: n.closest('[data-audit-id]')?.getAttribute('data-audit-id') }));
+      root.querySelectorAll('a a').forEach((n) => violations.push({ rule: 'a>a', id: n.closest('[data-audit-id]')?.getAttribute('data-audit-id') }));
+      root.querySelectorAll('a button').forEach((n) => violations.push({ rule: 'a>button', id: n.closest('[data-audit-id]')?.getAttribute('data-audit-id') }));
+      root.querySelectorAll('[role="link"] a').forEach((n) => violations.push({ rule: '[role=link]>a', id: n.closest('[data-audit-id]')?.getAttribute('data-audit-id') }));
+      return violations;
+    }
+
+    function collectComponentMetrics() {
+      return trackedComponents.map((entry) => {
+        const el = entry.el;
+        const rect = el.getBoundingClientRect();
+        const parent = el.parentElement;
+        const parentRect = parent ? parent.getBoundingClientRect() : null;
+        const parentCs = parent ? getComputedStyle(parent) : null;
+        const clippedByParent = Boolean(
+          parent &&
+            parentRect &&
+            parentCs &&
+            (parentCs.overflowX !== 'visible' || parentCs.overflowY !== 'visible') &&
+            (rect.left < parentRect.left - 1 ||
+              rect.right > parentRect.right + 1 ||
+              rect.top < parentRect.top - 1 ||
+              rect.bottom > parentRect.bottom + 1)
+        );
+
+        const contentWrap = el.querySelector(
+          ':scope > .fw-btn__content, :scope > .fw-card__content, :scope > .fw-link__content, :scope > .fw-image__content, :scope > .fw-banner__surface > .fw-banner__content'
+        );
+        let contentInfo = null;
+        if (contentWrap) {
+          const cwRect = contentWrap.getBoundingClientRect();
+          const cwCs = getComputedStyle(contentWrap);
+          let minChildFontSizePx = parseFloat(cwCs.fontSize) || 0;
+          const overflowsHost =
+            cwRect.left < rect.left - 1 ||
+            cwRect.right > rect.right + 1 ||
+            cwRect.top < rect.top - 1 ||
+            cwRect.bottom > rect.bottom + 1;
+
+          // Check child elements inside contentWrap for overflowing contentWrap or host
+          let childOverflowsContent = false;
+          let childOverflowsHost = false;
+          for (const ch of Array.from(contentWrap.children)) {
+            if (ch.hidden || getComputedStyle(ch).display === 'none') continue;
+            const chFs = parseFloat(getComputedStyle(ch).fontSize);
+            if (Number.isFinite(chFs) && chFs > 0 && chFs < minChildFontSizePx) {
+              minChildFontSizePx = chFs;
+            }
+            const cr = ch.getBoundingClientRect();
+            if (
+              cr.width > 0 &&
+              (cr.right > cwRect.right + 1 ||
+                cr.left < cwRect.left - 1 ||
+                cr.bottom > cwRect.bottom + 1 ||
+                cr.top < cwRect.top - 1)
+            ) {
+              childOverflowsContent = true;
+            }
+            if (
+              cr.width > 0 &&
+              (cr.right > rect.right + 1 ||
+                cr.left < rect.left - 1 ||
+                cr.bottom > rect.bottom + 1 ||
+                cr.top < rect.top - 1)
+            ) {
+              childOverflowsHost = true;
+            }
+          }
+
+          contentInfo = {
+            rect: roundRect(cwRect),
+            scrollWidth: contentWrap.scrollWidth,
+            clientWidth: contentWrap.clientWidth,
+            scrollHeight: contentWrap.scrollHeight,
+            clientHeight: contentWrap.clientHeight,
+            overflowsX: contentWrap.scrollWidth > contentWrap.clientWidth + 1,
+            overflowsY: contentWrap.scrollHeight > contentWrap.clientHeight + 1,
+            overflowsHost,
+            childOverflowsContent,
+            childOverflowsHost,
+            clipPath: cwCs.clipPath,
+            fontSizePx: Number((parseFloat(cwCs.fontSize) || 0).toFixed(2)),
+            minChildFontSizePx: Number(minChildFontSizePx.toFixed(2)),
+            padding: {
+              top: parseFloat(cwCs.paddingTop) || 0,
+              right: parseFloat(cwCs.paddingRight) || 0,
+              bottom: parseFloat(cwCs.paddingBottom) || 0,
+              left: parseFloat(cwCs.paddingLeft) || 0,
+            },
+          };
+        }
+
+        const imgEl = entry.component.includes('Image')
+          ? (el.tagName === 'IMG' ? el : el.querySelector('img'))
+          : null;
+        let imageInfo = null;
+        if (imgEl) {
+          const ir = imgEl.getBoundingClientRect();
+          const ics = getComputedStyle(imgEl);
+          imageInfo = {
+            rect: roundRect(ir),
+            naturalWidth: imgEl.naturalWidth,
+            naturalHeight: imgEl.naturalHeight,
+            objectFit: ics.objectFit,
+            borderRadius: ics.borderRadius,
+            clipPath: ics.clipPath,
+            fillsHostMinusPadding: contentInfo
+              ? {
+                  hostW: Number(rect.width.toFixed(2)),
+                  hostH: Number(rect.height.toFixed(2)),
+                  imgW: Number(ir.width.toFixed(2)),
+                  imgH: Number(ir.height.toFixed(2)),
+                }
+              : null,
+          };
+        }
+
+        return {
+          id: entry.id,
+          component: entry.component,
+          variant: entry.variant,
+          rect: roundRect(rect),
+          widthDiff: entry.expectedW !== null ? Number((rect.width - entry.expectedW).toFixed(2)) : 0,
+          heightDiff: entry.expectedH !== null ? Number((rect.height - entry.expectedH).toFixed(2)) : 0,
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+          overflowsX: el.scrollWidth > el.clientWidth + 1,
+          overflowsY: el.scrollHeight > el.clientHeight + 1,
+          overflowsViewportRight: rect.right > window.innerWidth + 1,
+          clippedByParent,
+          contentInfo,
+          imageInfo,
+        };
+      });
+    }
+
+    async function runInteractiveProbes() {
+      const results = { batch: activeBatch };
+
+      // Batch A interactive probes
+      if (probeTargets.toggleBtn) {
+        const el = probeTargets.toggleBtn.getElement();
+        const before = el.getAttribute('aria-pressed');
+        el.click();
+        const afterFirst = el.getAttribute('aria-pressed');
+        const hasSelected = el.classList.contains('fw-btn--selected');
+        el.click();
+        const afterSecond = el.getAttribute('aria-pressed');
+        results.toggleButton = { before, afterFirst, hasSelected, afterSecond };
+      }
+
+      if (probeTargets.disabledBtn) {
+        const el = probeTargets.disabledBtn.ref.getElement();
+        const beforeClicks = probeTargets.disabledBtn.getClicks();
+        el.click();
+        const afterClicks = probeTargets.disabledBtn.getClicks();
+        const ripplesSpawned = el.querySelectorAll('.fw-btn__ripple').length;
+        results.disabledButton = {
+          disabledAttr: el.disabled,
+          clicksBefore: beforeClicks,
+          clicksAfter: afterClicks,
+          blockedClick: afterClicks === beforeClicks,
+          ripplesSpawned,
+        };
+      }
+
+      if (probeTargets.ripplePill && probeTargets.rippleHex && probeTargets.ripplePizza) {
+        const inspectRipple = (ref) => {
+          const el = ref.getElement();
+          const r = el.getBoundingClientRect();
+          el.dispatchEvent(
+            new MouseEvent('click', {
+              bubbles: true,
+              clientX: r.left + r.width / 2,
+              clientY: r.top + r.height / 2,
+            })
+          );
+          const host = el.querySelector('.fw-btn__ripple-host');
+          const wave = el.querySelector('.fw-btn__ripple');
+          const hostCs = host ? getComputedStyle(host) : null;
+          const waveRect = wave ? wave.getBoundingClientRect() : null;
+          const hostRect = host ? host.getBoundingClientRect() : null;
+          return {
+            shapeMode: ref.getShapeMode?.(),
+            hostBorderRadius: hostCs?.borderRadius || null,
+            hostClipPath: hostCs?.clipPath || null,
+            hostOverflow: hostCs?.overflow || null,
+            ripplePresent: Boolean(wave),
+            hostRect: hostRect ? roundRect(hostRect) : null,
+            waveRect: waveRect ? roundRect(waveRect) : null,
+          };
+        };
+
+        const neighborBefore = probeTargets.rippleNeighbor.getBoundingClientRect();
+        const pillRipple = inspectRipple(probeTargets.ripplePill);
+        const hexRipple = inspectRipple(probeTargets.rippleHex);
+        const pizzaRipple = inspectRipple(probeTargets.ripplePizza);
+        const neighborAfter = probeTargets.rippleNeighbor.getBoundingClientRect();
+
+        results.rippleContainment = {
+          pill: pillRipple,
+          hexagon: hexRipple,
+          pizza: pizzaRipple,
+          neighborShifted:
+            Math.abs(neighborAfter.x - neighborBefore.x) > 0.5 ||
+            Math.abs(neighborAfter.y - neighborBefore.y) > 0.5,
+        };
+      }
+
+      // Batch B interactive probes
+      if (probeTargets.nestedCard) {
+        const { ref, innerBtn, getParentClicks, getChildBtnClicks } = probeTargets.nestedCard;
+        const cardEl = ref.getElement();
+        const btnEl = innerBtn instanceof Node ? innerBtn : innerBtn.getElement();
+        const pBefore = getParentClicks();
+        const cBefore = getChildBtnClicks();
+        const pressedBefore = cardEl.getAttribute('aria-pressed');
+        btnEl.click();
+        const pAfterBtnClick = getParentClicks();
+        const cAfterBtnClick = getChildBtnClicks();
+        const pressedAfterBtnClick = cardEl.getAttribute('aria-pressed');
+        cardEl.click();
+        const pAfterCardClick = getParentClicks();
+        const pressedAfterCardClick = cardEl.getAttribute('aria-pressed');
+        // Toggle back so state stays clean
+        cardEl.click();
+        results.nestedCardIsolation = {
+          childClicked: cAfterBtnClick === cBefore + 1,
+          parentIgnoredChildClick: pAfterBtnClick === pBefore && pressedAfterBtnClick === pressedBefore,
+          parentRespondedToDirectClick: pAfterCardClick === pBefore + 1 && pressedAfterCardClick !== pressedBefore,
+        };
+      }
+
+      if (probeTargets.cardHref) {
+        const el = probeTargets.cardHref.getElement();
+        const beforeHref = el.getAttribute('data-href');
+        probeTargets.cardHref.setHref('#card-nav-updated', { target: '_self' });
+        const afterHref = el.getAttribute('data-href');
+        const roleAfter = el.getAttribute('role');
+        const tabindexAfter = el.getAttribute('tabindex');
+        // Restore
+        probeTargets.cardHref.setHref('#card-nav', { target: '_blank' });
+        results.cardSetHref = { beforeHref, afterHref, roleAfter, tabindexAfter };
+      }
+
+      if (probeTargets.bannerWithAction) {
+        const { actionBtn, getActionClicks } = probeTargets.bannerWithAction;
+        const btnEl = actionBtn.getElement();
+        const before = getActionClicks();
+        btnEl.click();
+        results.bannerActionButton = { clicked: getActionClicks() === before + 1 };
+      }
+
+      if (probeTargets.dismissBanner) {
+        const { ref, getCloseFired } = probeTargets.dismissBanner;
+        const el = ref.getElement();
+        const closeBtn = el.querySelector('.fw-banner__close');
+        closeBtn.click();
+        const closingClassApplied = el.classList.contains('fw-banner--closing');
+        await new Promise((r) => setTimeout(r, 240));
+        results.bannerClose = {
+          onCloseFired: getCloseFired() === 1,
+          closingClassApplied,
+          removedFromDom: !el.isConnected,
+        };
+      }
+
+      // Batch C interactive probes
+      if (probeTargets.disabledLink) {
+        const el = probeTargets.disabledLink.getElement();
+        let defaultPrevented = false;
+        el.addEventListener('click', (e) => {
+          defaultPrevented = e.defaultPrevented;
+        }, { once: true });
+        el.click();
+        results.disabledLink = {
+          ariaDisabled: el.getAttribute('aria-disabled'),
+          cursor: getComputedStyle(el).cursor,
+          defaultPrevented,
+        };
+      }
+
+      if (probeTargets.liveShapedLink) {
+        const ref = probeTargets.liveShapedLink;
+        const elBefore = ref.getElement();
+        const hrefBefore = ref.getHref();
+        ref.setFill('#10b981');
+        ref.setShape('hexagon');
+        ref.setHref('#updated-shaped-link');
+        const elAfter = ref.getElement();
+        results.shapedLinkLiveUpdates = {
+          sameDomNode: elBefore === elAfter,
+          hrefBefore,
+          hrefAfter: ref.getHref(),
+          domHrefAfter: elAfter.getAttribute('href'),
+          shapeAfter: elAfter.getAttribute('data-shape') || elAfter.className,
+          hasSvgAfterHexagon: Boolean(elAfter.querySelector(':scope > svg.fw-shape__svg')),
+        };
+        liveUpdateChecks.shapedLink = results.shapedLinkLiveUpdates;
+      }
+
+      // Batch D interactive probes
+      if (probeTargets.liveImage) {
+        const ref = probeTargets.liveImage;
+        const elBefore = ref.getElement();
+        const imgBefore = ref.getImageElement();
+        const srcBefore = ref.getSrc();
+        ref.setSrc(IMG_ALT);
+        const elAfter = ref.getElement();
+        const imgAfter = ref.getImageElement();
+        results.shapedImageLiveSetSrc = {
+          sameHostNode: elBefore === elAfter,
+          sameImgNode: imgBefore === imgAfter,
+          changedSrc: ref.getSrc() !== srcBefore && ref.getSrc() === IMG_ALT,
+        };
+        liveUpdateChecks.shapedImage = results.shapedImageLiveSetSrc;
+      }
+
+      return results;
+    }
+
+    window.__AUDIT__ = {
+      errors: auditErrors,
+      probeErrors,
+      collectMetrics() {
+        return {
+          batch: activeBatch,
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          theme: document.documentElement.dataset.theme,
+          pageOverflow: {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            hasOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          },
+          defsCollisions: collectDefsCollisions(),
+          touchTargets: collectTouchTargets(),
+          htmlNestingViolations: collectHtmlNestingViolations(),
+          componentMetrics: collectComponentMetrics(),
+          adoptionChecks,
+          bannerThemeChecks,
+          negativeProbeChecks,
+          liveUpdateChecks,
+          errors: [...auditErrors],
+          probeErrors: [...probeErrors],
+        };
+      },
+      runInteractiveProbes,
+    };
+  </script>
+</body>
+</html>

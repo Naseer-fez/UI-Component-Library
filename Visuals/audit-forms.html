@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Forms &amp; Controls Visual &amp; Functional Audit (Group 4)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --audit-bg: #f8fafc;
+      --audit-surface: #ffffff;
+      --audit-border: #e2e8f0;
+      --audit-text: #0f172a;
+      --audit-muted: #475569;
+      --audit-accent: #2563eb;
+      --audit-badge-bg: #eff6ff;
+      --audit-badge-fg: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      --audit-bg: #0f172a;
+      --audit-surface: #1e293b;
+      --audit-border: #334155;
+      --audit-text: #f8fafc;
+      --audit-muted: #94a3b8;
+      --audit-accent: #38bdf8;
+      --audit-badge-bg: #0c4a6e;
+      --audit-badge-fg: #bae6fd;
+    }
+
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      background-color: var(--audit-bg);
+      color: var(--audit-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: clamp(10px, 2.5vw, 24px);
+    }
+
+    .audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .audit-header__title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .audit-header__subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--audit-muted);
+    }
+
+    .audit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .audit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      color: var(--audit-text);
+      cursor: pointer;
+    }
+
+    .audit-btn--active {
+      border-color: var(--audit-accent);
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+    }
+
+    .audit-batch {
+      margin-bottom: 28px;
+      min-width: 0;
+    }
+
+    .audit-batch__heading {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .audit-subhead {
+      margin: 18px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-grid--wide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-card {
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 10px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .audit-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--audit-border);
+      font-size: 0.78rem;
+      color: var(--audit-muted);
+      min-width: 0;
+    }
+
+    .audit-card__label {
+      font-weight: 600;
+      color: var(--audit-text);
+      word-break: break-word;
+    }
+
+    .audit-card__tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .audit-stage {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 86px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-stage--roomy {
+      padding: 24px;
+      min-height: 140px;
+    }
+
+    .audit-stage--col {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .audit-raw-box {
+      border: 1px solid var(--audit-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      background: var(--audit-bg);
+    }
+
+    .audit-output {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .audit-form-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 520px;
+      min-width: 0;
+    }
+
+    .audit-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Forms &amp; Controls Audit Harness (Group 4)</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="A" href="?batch=A">Batch A (Input &amp; Textarea)</a>
+      <a class="audit-btn" data-batch-link="B" href="?batch=B">Batch B (Select, Checkbox, Radio)</a>
+      <a class="audit-btn" data-batch-link="C" href="?batch=C">Batch C (Form)</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const rawBatch = (params.get('batch') || 'all').toUpperCase();
+    const activeBatch = ['A', 'B', 'C'].includes(rawBatch) ? rawBatch : 'all';
+    const rawTheme = (params.get('theme') || 'light').toLowerCase();
+    const initialTheme = rawTheme === 'dark' ? 'dark' : 'light';
+
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.classList.toggle('dark', initialTheme === 'dark');
+
+    document.querySelectorAll('[data-batch-link]').forEach((a) => {
+      const b = a.getAttribute('data-batch-link');
+      a.href = `?batch=${b}&theme=${initialTheme}`;
+      if (b === activeBatch) a.classList.add('audit-btn--active');
+    });
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    function syncThemeBtn() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      themeBtn.textContent = cur === 'dark' ? 'Theme: Dark (Switch)' : 'Theme: Light (Switch)';
+      document.querySelectorAll('[data-batch-link]').forEach((a) => {
+        const b = a.getAttribute('data-batch-link');
+        a.href = `?batch=${b}&theme=${cur}`;
+      });
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.body.classList.toggle('dark', next === 'dark');
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('theme', next);
+      window.history.replaceState({}, '', nextUrl.toString());
+      syncThemeBtn();
+    });
+
+    const auditErrors = [];
+    const origError = console.error.bind(console);
+    const origWarn = console.warn.bind(console);
+    console.error = (...args) => {
+      auditErrors.push({ type: 'console.error', message: args.map(String).join(' ') });
+      origError(...args);
+    };
+    console.warn = (...args) => {
+      auditErrors.push({ type: 'console.warn', message: args.map(String).join(' ') });
+      origWarn(...args);
+    };
+    window.addEventListener('error', (event) => {
+      const msg = event?.message || String(event);
+      auditErrors.push({ type: msg.includes('ResizeObserver') ? 'ResizeObserver' : 'window.error', message: msg });
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      auditErrors.push({ type: 'unhandledrejection', message: String(event?.reason || event) });
+    });
+
+    import { UI } from '../UI.js';
+    import { Input } from '../Components/Input/Input.js';
+    import { Textarea } from '../Components/FormControls/Textarea.js';
+    import { Select } from '../Components/FormControls/Select.js';
+    import { Checkbox } from '../Components/FormControls/Checkbox.js';
+    import { Radio } from '../Components/FormControls/Radio.js';
+
+    const root = document.getElementById('audit-root');
+    const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const surfaceFill = () => (isDark() ? '#1e293b' : '#ffffff');
+    const surfaceStroke = () => (isDark() ? '#64748b' : '#94a3b8');
+
+    function createBatchSection(id, title) {
+      const sec = document.createElement('section');
+      sec.className = 'audit-batch';
+      sec.id = id;
+      const h = document.createElement('h2');
+      h.className = 'audit-batch__heading';
+      h.textContent = title;
+      sec.appendChild(h);
+      root.appendChild(sec);
+      return sec;
+    }
+
+    function createSubGrid(parent, subTitle, wide = false) {
+      const h = document.createElement('h3');
+      h.className = 'audit-subhead';
+      h.textContent = subTitle;
+      parent.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = wide ? 'audit-grid--wide' : 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function createSampleCard(grid, label, tagText = '', opts = {}) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-card__meta';
+      const lbl = document.createElement('span');
+      lbl.className = 'audit-card__label';
+      lbl.textContent = label;
+      meta.appendChild(lbl);
+
+      if (tagText) {
+        const tag = document.createElement('span');
+        tag.className = 'audit-card__tag';
+        tag.textContent = tagText;
+        meta.appendChild(tag);
+      }
+
+      const stage = document.createElement('div');
+      stage.className = `audit-stage${opts.roomy ? ' audit-stage--roomy' : ''}${opts.col ? ' audit-stage--col' : ''}`;
+      card.appendChild(meta);
+      card.appendChild(stage);
+      grid.appendChild(card);
+      return stage;
+    }
+
+    function mountRef(stage, refOrEl) {
+      const el = typeof refOrEl?.getElement === 'function' ? refOrEl.getElement() : refOrEl;
+      if (el) stage.appendChild(el);
+      return refOrEl;
+    }
+
+    function mountRaw(stage, instance) {
+      instance.validateAndRender();
+      stage.appendChild(instance.element);
+      return instance;
+    }
+
+    // ------------------------------------------------------------------
+    // BATCH A: Input & Textarea
+    // ------------------------------------------------------------------
+    if (activeBatch === 'all' || activeBatch === 'A') {
+      const secA = createBatchSection('batch-A', 'Batch A — Input & Textarea');
+      const inputGrid = createSubGrid(secA, 'Raw Input vs ShapedInput (rectangle, pill, hexagon)');
+
+      // Raw Input
+      const rawStage = createSampleCard(inputGrid, 'Raw Input (default)', 'Raw');
+      const rawInput = new Input({
+        placeholder: 'Enter your full legal name here…',
+        name: 'raw_name',
+        className: 'audit-raw-box',
+        dimensions: { width: '100%' },
+      });
+      mountRaw(rawStage, rawInput);
+
+      // ShapedInput: rectangle
+      const rectStage = createSampleCard(inputGrid, 'ShapedInput — rectangle (label + placeholder)', 'rectangle');
+      mountRef(rectStage, UI.createInput('rectangle', {
+        label: 'Email',
+        type: 'email',
+        name: 'rect_email',
+        placeholder: 'avery.long.email.address@example-company.org',
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 2 },
+        dimensions: { width: 280, height: 48 },
+        required: true,
+        reference: false,
+      }));
+
+      // ShapedInput: pill
+      const pillStage = createSampleCard(inputGrid, 'ShapedInput — pill (long placeholder & value)', 'pill');
+      mountRef(pillStage, UI.createInput('pill', {
+        name: 'pill_search',
+        placeholder: 'Search a really long placeholder string inside pill…',
+        value: 'Pill safe-zone clipping check 1234567890',
+        fill: surfaceFill(),
+        stroke: { colors: '#2563eb', widths: 2 },
+        dimensions: { width: 280, height: 48 },
+        reference: false,
+      }));
+
+      // ShapedInput: hexagon
+      const hexStage = createSampleCard(inputGrid, 'ShapedInput — hexagon (safe zone + typed text)', 'hexagon');
+      mountRef(hexStage, UI.createInput('hexagon', {
+        name: 'hex_code',
+        placeholder: 'Hexagon input placeholder text check…',
+        value: 'HEX-VALUE-OVERFLOW-CHECK-012345',
+        fill: surfaceFill(),
+        stroke: { colors: '#7c3aed', widths: 2 },
+        dimensions: { width: 280, height: 52 },
+        reference: false,
+      }));
+
+      // States: disabled, readonly, required
+      const disStage = createSampleCard(inputGrid, 'ShapedInput — disabled', 'disabled');
+      mountRef(disStage, UI.createInput('rectangle', {
+        name: 'dis_input',
+        value: 'Disabled value',
+        disabled: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: 260, height: 44 },
+        reference: false,
+      }));
+
+      const roStage = createSampleCard(inputGrid, 'ShapedInput — readOnly', 'readOnly');
+      mountRef(roStage, UI.createInput('pill', {
+        name: 'ro_input',
+        value: 'Read-only token: ABC-999',
+        readOnly: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: 260, height: 44 },
+        reference: false,
+      }));
+
+      // Textarea section
+      const taGrid = createSubGrid(secA, 'Raw Textarea vs ShapedTextarea (scrolling, resize, fitToContainer)', true);
+      const longLines = Array.from({ length: 10 }, (_, i) => `Line ${i + 1}: Scrollable multi-line content inside textarea container to verify overflow and stroke clearance.`).join('\n');
+
+      const rawTaStage = createSampleCard(taGrid, 'Raw Textarea (scrollable)', 'Raw', { roomy: true });
+      const rawTa = new Textarea({
+        name: 'raw_ta',
+        rows: 4,
+        value: longLines,
+        className: 'audit-raw-box',
+        dimensions: { width: '100%', height: 110 },
+      });
+      mountRaw(rawTaStage, rawTa);
+
+      const rectTaStage = createSampleCard(taGrid, 'ShapedTextarea — rectangle (resizable + scroll)', 'rectangle', { roomy: true });
+      mountRef(rectTaStage, UI.createTextarea('rectangle', {
+        name: 'rect_ta',
+        label: 'Notes',
+        value: longLines,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 2 },
+        dimensions: { width: 320, height: 120 },
+        resizable: true,
+        reference: false,
+      }));
+
+      const pillTaStage = createSampleCard(taGrid, 'ShapedTextarea — pill (safe zone + scroll)', 'pill', { roomy: true });
+      mountRef(pillTaStage, UI.createTextarea('pill', {
+        name: 'pill_ta',
+        value: longLines,
+        fill: surfaceFill(),
+        stroke: { colors: '#2563eb', widths: 2 },
+        dimensions: { width: 320, height: 120 },
+        reference: false,
+      }));
+
+      const hexTaStage = createSampleCard(taGrid, 'ShapedTextarea — hexagon (fitToContainer)', 'hexagon', { roomy: true });
+      mountRef(hexTaStage, UI.createTextarea('hexagon', {
+        name: 'hex_ta',
+        value: longLines,
+        fitToContainer: true,
+        minFontSize: 10,
+        fill: surfaceFill(),
+        stroke: { colors: '#7c3aed', widths: 2 },
+        dimensions: { width: 320, height: 130 },
+        reference: false,
+      }));
+
+      const disTaStage = createSampleCard(taGrid, 'ShapedTextarea — disabled', 'disabled', { roomy: true });
+      mountRef(disTaStage, UI.createTextarea('rectangle', {
+        name: 'dis_ta',
+        value: 'Disabled textarea cannot be edited or resized.',
+        disabled: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: 300, height: 96 },
+        reference: false,
+      }));
+    }
+
+    // ------------------------------------------------------------------
+    // BATCH B: Select, Checkbox, Radio
+    // ------------------------------------------------------------------
+    if (activeBatch === 'all' || activeBatch === 'B') {
+      const secB = createBatchSection('batch-B', 'Batch B — Select, Checkbox & Radio');
+      const longOptions = [
+        { value: 'long1', label: 'A remarkably long dropdown option label to test chevron & stroke clipping' },
+        { value: 'short', label: 'Short Option' },
+        { value: 'long2', label: 'Another very verbose option description inside a shaped select control' },
+      ];
+
+      const selGrid = createSubGrid(secB, 'Raw Select vs ShapedSelect (long options, chevron, disabled)');
+
+      const rawSelStage = createSampleCard(selGrid, 'Raw Select (long options)', 'Raw');
+      mountRaw(rawSelStage, new Select({
+        name: 'raw_select',
+        options: longOptions,
+        value: 'long1',
+        className: 'audit-raw-box',
+        dimensions: { width: '100%' },
+      }));
+
+      const rectSelStage = createSampleCard(selGrid, 'ShapedSelect — rectangle', 'rectangle');
+      mountRef(rectSelStage, UI.createSelect('rectangle', {
+        name: 'rect_select',
+        label: 'Plan',
+        options: longOptions,
+        value: 'long1',
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 2 },
+        dimensions: { width: 280, height: 48 },
+        reference: false,
+      }));
+
+      const pillSelStage = createSampleCard(selGrid, 'ShapedSelect — pill (chevron vs stroke)', 'pill');
+      mountRef(pillSelStage, UI.createSelect('pill', {
+        name: 'pill_select',
+        options: longOptions,
+        value: 'long1',
+        fill: surfaceFill(),
+        stroke: { colors: '#2563eb', widths: 2 },
+        dimensions: { width: 280, height: 48 },
+        reference: false,
+      }));
+
+      const hexSelStage = createSampleCard(selGrid, 'ShapedSelect — hexagon (chevron vs stroke)', 'hexagon');
+      mountRef(hexSelStage, UI.createSelect('hexagon', {
+        name: 'hex_select',
+        options: longOptions,
+        value: 'long1',
+        fill: surfaceFill(),
+        stroke: { colors: '#7c3aed', widths: 2 },
+        dimensions: { width: 280, height: 52 },
+        reference: false,
+      }));
+
+      const disSelStage = createSampleCard(selGrid, 'ShapedSelect — disabled', 'disabled');
+      mountRef(disSelStage, UI.createSelect('rectangle', {
+        name: 'dis_select',
+        options: longOptions,
+        value: 'short',
+        disabled: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: 260, height: 44 },
+        reference: false,
+      }));
+
+      // Checkbox & Radio
+      const crGrid = createSubGrid(secB, 'Raw & Shaped Checkbox / Radio (circle, square, pill)');
+
+      const rawCbStage = createSampleCard(crGrid, 'Raw Checkbox (multi-word label)', 'Raw', { col: true });
+      mountRaw(rawCbStage, new Checkbox({
+        name: 'raw_cb',
+        label: 'I agree to the terms of service and privacy policy',
+        checked: true,
+      }));
+      mountRaw(rawCbStage, new Checkbox({
+        name: 'raw_cb_unchecked',
+        label: 'Subscribe to weekly updates',
+        checked: false,
+      }));
+
+      const sqCbStage = createSampleCard(crGrid, 'ShapedCheckbox — square (1:1 aspect check)', 'square');
+      mountRef(sqCbStage, UI.createCheckbox('square', {
+        name: 'sq_cb',
+        label: 'Accept',
+        checked: true,
+        fill: surfaceFill(),
+        stroke: { colors: '#2563eb', widths: 2 },
+        reference: false,
+      }));
+
+      const circCbStage = createSampleCard(crGrid, 'ShapedCheckbox — circle (1:1 aspect check)', 'circle');
+      mountRef(circCbStage, UI.createCheckbox('circle', {
+        name: 'circ_cb',
+        label: 'OK',
+        checked: false,
+        fill: surfaceFill(),
+        stroke: { colors: '#10b981', widths: 2 },
+        reference: false,
+      }));
+
+      const pillCbStage = createSampleCard(crGrid, 'ShapedCheckbox — pill (multi-word label)', 'pill');
+      mountRef(pillCbStage, UI.createCheckbox('pill', {
+        name: 'pill_cb',
+        label: 'Enable dark mode sync across devices',
+        checked: true,
+        fill: surfaceFill(),
+        stroke: { colors: '#2563eb', widths: 2 },
+        reference: false,
+      }));
+
+      const rawRadioStage = createSampleCard(crGrid, 'Raw Radio group (multi-word labels)', 'Raw', { col: true });
+      mountRaw(rawRadioStage, new Radio({
+        name: 'raw_radio',
+        label: 'Choose billing cycle',
+        options: [
+          { value: 'monthly', label: 'Monthly billing with cancel anytime', checked: true },
+          { value: 'annual', label: 'Annual billing (save 20 percent)' },
+          { value: 'disabled', label: 'Enterprise invoice (disabled)', disabled: true },
+        ],
+      }));
+
+      const pillRadioStage = createSampleCard(crGrid, 'ShapedRadio — pill group', 'pill');
+      mountRef(pillRadioStage, UI.createRadio('pill', {
+        name: 'pill_radio',
+        label: 'Priority',
+        direction: 'row',
+        options: [
+          { value: 'low', label: 'Low' },
+          { value: 'med', label: 'Medium', checked: true },
+          { value: 'high', label: 'High' },
+        ],
+        fill: surfaceFill(),
+        stroke: { colors: '#7c3aed', widths: 2 },
+        reference: false,
+      }));
+
+      const sqRadioStage = createSampleCard(crGrid, 'ShapedRadio — square (1:1 check)', 'square');
+      mountRef(sqRadioStage, UI.createRadio('square', {
+        name: 'sq_radio',
+        label: 'Yes',
+        checked: true,
+        fill: surfaceFill(),
+        stroke: { colors: '#7c3aed', widths: 2 },
+        reference: false,
+      }));
+
+      const circRadioStage = createSampleCard(crGrid, 'ShapedRadio — circle (1:1 check)', 'circle');
+      mountRef(circRadioStage, UI.createRadio('circle', {
+        name: 'circ_radio',
+        label: 'Go',
+        checked: false,
+        fill: surfaceFill(),
+        stroke: { colors: '#0ea5e9', widths: 2 },
+        reference: false,
+      }));
+    }
+
+    // ------------------------------------------------------------------
+    // BATCH C: Form Integration
+    // ------------------------------------------------------------------
+    if (activeBatch === 'all' || activeBatch === 'C') {
+      const secC = createBatchSection('batch-C', 'Batch C — Form Integration');
+      const formGrid = createSubGrid(secC, 'Complete Form (getValues, setValues, onSubmit, onReset, onInvalid)', true);
+      const formStage = createSampleCard(formGrid, 'Live Integrated Form', 'Form', { roomy: true, col: true });
+
+      const output = document.createElement('pre');
+      output.className = 'audit-output';
+      output.id = 'form-output';
+      output.textContent = 'Form status: ready';
+
+      const formRef = UI.createForm('default', {
+        name: 'audit_form',
+        className: 'audit-form-layout',
+        preventDefault: true,
+        onSubmit: (_e, values) => {
+          output.textContent = `onSubmit:\n${JSON.stringify(values, null, 2)}`;
+        },
+        onReset: (_e, values) => {
+          setTimeout(() => {
+            output.textContent = `onReset:\n${JSON.stringify(formRef.getValues(), null, 2)}`;
+          }, 0);
+        },
+        onInvalid: (e) => {
+          output.textContent = `onInvalid field="${e.target?.name || e.target?.tagName}" msg="${e.target?.validationMessage || ''}"`;
+        },
+        reference: false,
+      });
+
+      const fullName = UI.createInput('rectangle', {
+        name: 'fullName',
+        label: 'Name',
+        placeholder: 'Required full name',
+        required: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: '100%', height: 46 },
+        reference: false,
+      });
+
+      const email = UI.createInput('pill', {
+        name: 'email',
+        type: 'email',
+        label: 'Email',
+        placeholder: 'you@example.com',
+        required: true,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: '100%', height: 46 },
+        reference: false,
+      });
+
+      const bio = UI.createTextarea('rectangle', {
+        name: 'bio',
+        label: 'Bio',
+        placeholder: 'Short bio…',
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: '100%', height: 92 },
+        reference: false,
+      });
+
+      const role = UI.createSelect('rectangle', {
+        name: 'role',
+        label: 'Role',
+        options: [
+          { value: 'dev', label: 'Frontend Engineer' },
+          { value: 'design', label: 'Product Designer' },
+          { value: 'pm', label: 'Product Manager with a very long title' },
+        ],
+        value: 'dev',
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        dimensions: { width: '100%', height: 46 },
+        reference: false,
+      });
+
+      const newsletter = UI.createCheckbox('pill', {
+        name: 'newsletter',
+        value: 'yes',
+        label: 'Subscribe to release notes and updates',
+        checked: false,
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        reference: false,
+      });
+
+      const plan = UI.createRadio('rectangle', {
+        name: 'plan',
+        label: 'Plan',
+        direction: 'row',
+        options: [
+          { value: 'free', label: 'Free', checked: true },
+          { value: 'pro', label: 'Pro' },
+        ],
+        fill: surfaceFill(),
+        stroke: { colors: surfaceStroke(), widths: 1.5 },
+        reference: false,
+      });
+
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'audit-form-actions';
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'submit';
+      submitBtn.className = 'audit-btn audit-btn--active';
+      submitBtn.textContent = 'Submit';
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'reset';
+      resetBtn.className = 'audit-btn';
+      resetBtn.textContent = 'Reset';
+
+      const fillBtn = document.createElement('button');
+      fillBtn.type = 'button';
+      fillBtn.className = 'audit-btn';
+      fillBtn.id = 'btn-set-values';
+      fillBtn.textContent = 'setValues() Sample';
+      fillBtn.addEventListener('click', () => {
+        formRef.setValues({
+          fullName: 'Ada Lovelace',
+          email: 'ada@analytical.engine',
+          bio: 'First computer programmer.',
+          role: 'design',
+          newsletter: true,
+          plan: 'pro',
+        });
+        output.textContent = `after setValues / getValues:\n${JSON.stringify(formRef.getValues(), null, 2)}`;
+      });
+
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'audit-btn';
+      readBtn.id = 'btn-get-values';
+      readBtn.textContent = 'getValues()';
+      readBtn.addEventListener('click', () => {
+        output.textContent = `getValues:\n${JSON.stringify(formRef.getValues(), null, 2)}`;
+      });
+
+      actionsRow.append(submitBtn, resetBtn, fillBtn, readBtn);
+
+      formRef.append(fullName);
+      formRef.append(email);
+      formRef.append(bio);
+      formRef.append(role);
+      formRef.append(newsletter);
+      formRef.append(plan);
+      formRef.append(actionsRow);
+
+      mountRef(formStage, formRef);
+      formStage.appendChild(output);
+      window.__AUDIT_FORM__ = formRef;
+    }
+
+    window.__AUDIT_ERRORS__ = auditErrors;
+    requestAnimationFrame(() => {
+      const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+      document.getElementById('audit-status').textContent =
+        `Batch: ${activeBatch} | Theme: ${initialTheme} | Errors: ${auditErrors.length} | H-Overflow: ${overflow ? 'YES' : 'NO'}`;
+    });
+  </script>
+</body>
+</html>

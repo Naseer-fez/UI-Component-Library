@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Core Primitives Visual &amp; Functional Audit (M1)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --audit-bg: #f8fafc;
+      --audit-surface: #ffffff;
+      --audit-border: #e2e8f0;
+      --audit-text: #0f172a;
+      --audit-muted: #475569;
+      --audit-accent: #2563eb;
+      --audit-badge-bg: #eff6ff;
+      --audit-badge-fg: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      --audit-bg: #0f172a;
+      --audit-surface: #1e293b;
+      --audit-border: #334155;
+      --audit-text: #f8fafc;
+      --audit-muted: #94a3b8;
+      --audit-accent: #38bdf8;
+      --audit-badge-bg: #0c4a6e;
+      --audit-badge-fg: #bae6fd;
+    }
+
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      background-color: var(--audit-bg);
+      color: var(--audit-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: clamp(10px, 2.5vw, 24px);
+    }
+
+    .audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .audit-header__title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .audit-header__subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--audit-muted);
+    }
+
+    .audit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .audit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      color: var(--audit-text);
+      cursor: pointer;
+    }
+
+    .audit-btn--active {
+      border-color: var(--audit-accent);
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+    }
+
+    .audit-batch {
+      margin-bottom: 28px;
+      min-width: 0;
+    }
+
+    .audit-batch__heading {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .audit-subhead {
+      margin: 18px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .audit-card {
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 10px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .audit-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--audit-border);
+      font-size: 0.78rem;
+      color: var(--audit-muted);
+      min-width: 0;
+    }
+
+    .audit-card__label {
+      font-weight: 600;
+      color: var(--audit-text);
+      word-break: break-word;
+    }
+
+    .audit-card__tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .audit-stage {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 90px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-stage--roomy {
+      padding: 28px;
+      min-height: 140px;
+    }
+
+    .audit-stage--col {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .audit-tight-box {
+      width: 120px;
+      height: 40px;
+      border: 1px dashed var(--audit-border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .audit-note {
+      font-size: 0.75rem;
+      color: var(--audit-muted);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Core Primitives Audit Harness (M1)</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="A" href="?batch=A">Batch A (Shapes)</a>
+      <a class="audit-btn" data-batch-link="B" href="?batch=B">Batch B (Strokes)</a>
+      <a class="audit-btn" data-batch-link="C" href="?batch=C">Batch C (Text)</a>
+      <a class="audit-btn" data-batch-link="D" href="?batch=D">Batch D (BaseComponent)</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const rawBatch = (params.get('batch') || 'all').toUpperCase();
+    const activeBatch = ['A', 'B', 'C', 'D'].includes(rawBatch) ? rawBatch : 'all';
+    const rawTheme = (params.get('theme') || 'light').toLowerCase();
+    const initialTheme = rawTheme === 'dark' ? 'dark' : 'light';
+
+    // Apply theme BEFORE constructing any components
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.classList.toggle('dark', initialTheme === 'dark');
+
+    // Sync header controls
+    document.querySelectorAll('[data-batch-link]').forEach((a) => {
+      const b = a.getAttribute('data-batch-link');
+      a.href = `?batch=${b}&theme=${initialTheme}`;
+      if (b === activeBatch) a.classList.add('audit-btn--active');
+    });
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    function syncThemeBtn() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      themeBtn.textContent = cur === 'dark' ? 'Theme: Dark (Switch)' : 'Theme: Light (Switch)';
+      document.querySelectorAll('[data-batch-link]').forEach((a) => {
+        const b = a.getAttribute('data-batch-link');
+        a.href = `?batch=${b}&theme=${cur}`;
+      });
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.body.classList.toggle('dark', next === 'dark');
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('theme', next);
+      window.history.replaceState({}, '', nextUrl.toString());
+      syncThemeBtn();
+    });
+
+    // Install error & warning capture BEFORE loading UI.js / creating components
+    const auditErrors = [];
+    const probeErrors = [];
+    let inNegativeProbe = false;
+
+    const origError = console.error.bind(console);
+    const origWarn = console.warn.bind(console);
+
+    console.error = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.error', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.error', message: msg });
+      }
+      origError(...args);
+    };
+
+    console.warn = (...args) => {
+      const msg = args.map((x) => (typeof x === 'string' ? x : String(x))).join(' ');
+      if (inNegativeProbe) {
+        probeErrors.push({ type: 'console.warn', message: msg });
+      } else {
+        auditErrors.push({ type: 'console.warn', message: msg });
+      }
+      origWarn(...args);
+    };
+
+    window.addEventListener('error', (event) => {
+      const msg = event?.message || String(event);
+      auditErrors.push({
+        type: msg.includes('ResizeObserver') ? 'ResizeObserver' : 'window.error',
+        message: msg,
+      });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      auditErrors.push({
+        type: 'unhandledrejection',
+        message: String(event?.reason || event),
+      });
+    });
+
+    import { UI, StrokeRegistry } from '../UI.js';
+
+    const root = document.getElementById('audit-root');
+    const trackedShapes = [];
+    const trackedTexts = [];
+    const parityPairs = [];
+    const baseChecks = {
+      linkAttrs: {},
+      htmlAttrs: {},
+      adoptedPreservedText: {},
+      adoptedNoDuplicate: {},
+      invalidSelectorReturnedNull: {},
+      invalidSelectorProbeLogs: probeErrors,
+    };
+
+    function createBatchSection(id, title) {
+      const sec = document.createElement('section');
+      sec.className = 'audit-batch';
+      sec.id = id;
+      const h = document.createElement('h2');
+      h.className = 'audit-batch__heading';
+      h.textContent = title;
+      sec.appendChild(h);
+      root.appendChild(sec);
+      return sec;
+    }
+
+    function createSubGrid(parent, subTitle) {
+      const h = document.createElement('h3');
+      h.className = 'audit-subhead';
+      h.textContent = subTitle;
+      parent.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function createSampleCard(grid, label, tagText = '', opts = {}) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'audit-card__meta';
+      const lbl = document.createElement('span');
+      lbl.className = 'audit-card__label';
+      lbl.textContent = label;
+      meta.appendChild(lbl);
+
+      if (tagText) {
+        const tag = document.createElement('span');
+        tag.className = 'audit-card__tag';
+        tag.textContent = tagText;
+        meta.appendChild(tag);
+      }
+
+      const stage = document.createElement('div');
+      stage.className = `audit-stage${opts.roomy ? ' audit-stage--roomy' : ''}${opts.col ? ' audit-stage--col' : ''}`;
+
+      card.appendChild(meta);
+      card.appendChild(stage);
+      grid.appendChild(card);
+      return { card, stage };
+    }
+
+    function mountToStage(stage, elOrRef) {
+      if (!elOrRef) return null;
+      const el = typeof elOrRef.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (el instanceof Node) stage.appendChild(el);
+      return el;
+    }
+
+    function trackShape(id, shapeName, elOrRef, expectedDims = {}) {
+      const el = typeof elOrRef?.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (!el) return;
+      trackedShapes.push({
+        id,
+        shape: shapeName,
+        el,
+        ref: typeof elOrRef?.getShapeMode === 'function' ? elOrRef : null,
+        expectedW: typeof expectedDims.width === 'number' ? expectedDims.width : null,
+        expectedH: typeof expectedDims.height === 'number' ? expectedDims.height : null,
+      });
+    }
+
+    function trackText(id, variant, elOrRef) {
+      const el = typeof elOrRef?.getElement === 'function' ? elOrRef.getElement() : elOrRef;
+      if (!el) return;
+      trackedTexts.push({ id, variant, el });
+    }
+
+    const ALL_16_SHAPES = [
+      'circle', 'oval', 'pill', 'square', 'rectangle', 'triangle',
+      'pentagon', 'hexagon', 'octagon', 'star', 'pizza', 'paper',
+      'oil', '3dsquare', 'cloud', 'halfbox',
+    ];
+
+    const CARD_SHAPES = new Set(['paper', 'oil', '3dsquare', 'cloud', 'halfbox']);
+
+    // =========================================================================
+    // BATCH A — SHAPES
+    // =========================================================================
+    function renderBatchA() {
+      const sec = createBatchSection('batch-A', 'Batch A — Shapes (16 Shapes, Dimensions, Rotation, Fills & CSS/SVG Parity)');
+
+      // A1: All 16 shapes at 140x140, 220x90, and auto
+      const gridDims = createSubGrid(sec, 'A1. All 16 Shapes at 140x140, 220x90, and auto');
+      for (const shapeName of ALL_16_SHAPES) {
+        const useCard = CARD_SHAPES.has(shapeName);
+        const dimConfigs = [
+          { key: '140x140', dims: { width: 140, height: 140 } },
+          { key: '220x90', dims: { width: 220, height: 90 } },
+          { key: 'auto', dims: { width: 'auto', height: 'auto' } },
+        ];
+        for (const cfg of dimConfigs) {
+          const id = `A1-${shapeName}-${cfg.key}`;
+          const { stage } = createSampleCard(gridDims, `${shapeName} (${cfg.key})`, useCard ? 'Card' : 'Button');
+          const attrs = {
+            content: `${shapeName}`,
+            dimensions: cfg.dims,
+            fill: '#2563eb',
+            stroke: { widths: 2 },
+            shadow: '0 4px 10px rgba(0,0,0,0.2)',
+            reference: false,
+          };
+          const ref = useCard ? UI.createCard(shapeName, attrs) : UI.createButton(shapeName, attrs);
+          const el = mountToStage(stage, ref);
+          trackShape(id, shapeName, ref, cfg.dims);
+          if (el) el.setAttribute('data-audit-id', id);
+        }
+      }
+
+      // A2: Rotations (15deg, 45deg; rotateText false/true)
+      const gridRot = createSubGrid(sec, 'A2. Shape Rotations (15deg & 45deg, rotateText: false vs true)');
+      const rotShapes = ['rectangle', 'triangle', 'star', 'pizza'];
+      for (const shapeName of rotShapes) {
+        for (const angle of [15, 45]) {
+          for (const rotateText of [false, true]) {
+            const id = `A2-${shapeName}-${angle}deg-rt-${rotateText}`;
+            const { stage } = createSampleCard(
+              gridRot,
+              `${shapeName} ${angle}deg (rotateText: ${rotateText})`,
+              'Rotated',
+              { roomy: true }
+            );
+            const ref = UI.createButton(shapeName, {
+              content: `${shapeName} ${angle}°`,
+              dimensions: { width: 140, height: 100 },
+              shape: { angle, rotateText },
+              fill: '#7c3aed',
+              stroke: { colors: '#ddd6fe', widths: 2 },
+              shadow: '0 6px 14px rgba(124, 58, 237, 0.35)',
+              reference: false,
+            });
+            mountToStage(stage, ref);
+            trackShape(id, shapeName, ref, { width: 140, height: 100 });
+          }
+        }
+      }
+
+      // A3: Glass & Shimmer fills
+      const gridFills = createSubGrid(sec, 'A3. Glass & Shimmer Fills');
+      const fillCases = [
+        {
+          id: 'A3-glass-translucent',
+          label: 'rectangle glass:true + translucent color',
+          shape: 'rectangle',
+          fill: { glass: true, color: 'rgba(56, 189, 248, 0.25)' },
+        },
+        {
+          id: 'A3-glass-default',
+          label: 'hexagon glass:true + default fill',
+          shape: 'hexagon',
+          fill: { glass: true },
+        },
+        {
+          id: 'A3-shimmer-always-rect',
+          label: 'rectangle shimmer always',
+          shape: 'rectangle',
+          fill: { color: '#0284c7', shimmer: { trigger: 'always' } },
+        },
+        {
+          id: 'A3-shimmer-always-star',
+          label: 'star shimmer always',
+          shape: 'star',
+          fill: { color: '#db2777', shimmer: { trigger: 'always' } },
+        },
+      ];
+      for (const fc of fillCases) {
+        const { stage } = createSampleCard(gridFills, fc.label, 'Fill', { roomy: true });
+        stage.style.backgroundImage = 'linear-gradient(135deg, rgba(56,189,248,0.18), rgba(168,85,247,0.18))';
+        const ref = UI.createButton(fc.shape, {
+          content: fc.shape,
+          dimensions: { width: 150, height: 90 },
+          fill: fc.fill,
+          stroke: { widths: 2 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackShape(fc.id, fc.shape, ref, { width: 150, height: 90 });
+      }
+
+      // A4: Live CSS <-> SVG promotion / demotion parity
+      const gridParity = createSubGrid(sec, 'A4. Live CSS <-> SVG Promotion & Demotion Parity');
+      const parityShapes = ['rectangle', 'circle', 'pill', 'square'];
+      for (const shapeName of parityShapes) {
+        const { stage } = createSampleCard(gridParity, `${shapeName} CSS -> SVG -> CSS`, 'Parity', { roomy: true, col: true });
+        const ref = UI.createButton(shapeName, {
+          content: `${shapeName} parity`,
+          dimensions: { width: 150, height: 70 },
+          fill: '#2563eb',
+          stroke: { colors: '#38bdf8', widths: 3 },
+          reference: false,
+        });
+        const el = mountToStage(stage, ref);
+        trackShape(`A4-${shapeName}`, shapeName, ref, { width: 150, height: 70 });
+
+        // Force synchronous layout before measuring
+        const beforeRect = el.getBoundingClientRect();
+        const modeBefore = ref.getShapeMode();
+
+        // Promote CSS -> SVG (via dashed + ants)
+        ref.setStroke({ dashArray: '6 4', marchingAnts: true, colors: '#f59e0b', widths: 3 });
+        const afterPromoRect = el.getBoundingClientRect();
+        const modeAfterPromo = ref.getShapeMode();
+
+        // Also verify demotion SVG -> CSS on a clone pair (or leave promoted + check demote)
+        const demoteRef = UI.createButton(shapeName, {
+          content: `${shapeName} demote`,
+          dimensions: { width: 150, height: 70 },
+          fill: '#2563eb',
+          stroke: { dashArray: '6 4', colors: '#f59e0b', widths: 3 },
+          reference: false,
+        });
+        const demoteEl = mountToStage(stage, demoteRef);
+        const svgBeforeDemoRect = demoteEl.getBoundingClientRect();
+        const modeBeforeDemo = demoteRef.getShapeMode();
+        demoteRef.setStroke({ dashArray: '', marchingAnts: false, colors: '#38bdf8', widths: 3 });
+        const afterDemoRect = demoteEl.getBoundingClientRect();
+        const modeAfterDemo = demoteRef.getShapeMode();
+
+        const roundRect = (r) => ({
+          x: Number(r.x.toFixed(2)),
+          y: Number(r.y.toFixed(2)),
+          width: Number(r.width.toFixed(2)),
+          height: Number(r.height.toFixed(2)),
+        });
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent =
+          `Promo: ${modeBefore}->${modeAfterPromo} (${beforeRect.width.toFixed(1)}x${beforeRect.height.toFixed(1)} -> ${afterPromoRect.width.toFixed(1)}x${afterPromoRect.height.toFixed(1)}) | ` +
+          `Demote: ${modeBeforeDemo}->${modeAfterDemo} (${svgBeforeDemoRect.width.toFixed(1)}x${svgBeforeDemoRect.height.toFixed(1)} -> ${afterDemoRect.width.toFixed(1)}x${afterDemoRect.height.toFixed(1)})`;
+        stage.appendChild(note);
+
+        parityPairs.push({
+          shape: shapeName,
+          sameHostNode: el === ref.getElement(),
+          beforeRect: roundRect(beforeRect),
+          afterRect: roundRect(afterPromoRect),
+          shiftedX: Number((afterPromoRect.x - beforeRect.x).toFixed(2)),
+          shiftedY: Number((afterPromoRect.y - beforeRect.y).toFixed(2)),
+          resizedW: Number((afterPromoRect.width - beforeRect.width).toFixed(2)),
+          resizedH: Number((afterPromoRect.height - beforeRect.height).toFixed(2)),
+          modeBefore,
+          modeAfter: modeAfterPromo,
+          demote: {
+            modeBefore: modeBeforeDemo,
+            modeAfter: modeAfterDemo,
+            beforeRect: roundRect(svgBeforeDemoRect),
+            afterRect: roundRect(afterDemoRect),
+            resizedW: Number((afterDemoRect.width - svgBeforeDemoRect.width).toFixed(2)),
+            resizedH: Number((afterDemoRect.height - svgBeforeDemoRect.height).toFixed(2)),
+          },
+        });
+      }
+    }
+
+    // =========================================================================
+    // BATCH B — STROKES
+    // =========================================================================
+    function renderBatchB() {
+      const sec = createBatchSection('batch-B', 'Batch B — Strokes (Core Styles, Multi-Segment & StrokeVariants)');
+
+      // B1: Core stroke styles across CSS-capable and SVG-only shapes
+      const gridCore = createSubGrid(sec, 'B1. Core Stroke Styles (solid, dashed, dotted, double probe, ants, glow, gradient)');
+      const coreTargets = ['rectangle', 'circle', 'pill', 'hexagon', 'triangle'];
+
+      const styleConfigs = [
+        { key: 'solid', label: 'solid', stroke: { type: 'solid', colors: '#38bdf8', widths: 3 } },
+        { key: 'dashed', label: 'dashed (8 4)', stroke: { type: 'solid', dashArray: '8 4', colors: '#8b5cf6', widths: 3 } },
+        { key: 'dotted', label: 'dotted (1 6)', stroke: { type: 'solid', dashArray: '1 6', colors: '#10b981', widths: 3 } },
+        { key: 'ants-dash', label: 'ants (dashArray + marchingAnts)', stroke: { type: 'solid', dashArray: '6 4', marchingAnts: true, colors: '#f59e0b', widths: 3 } },
+        { key: 'ants-nodash', label: 'ants (marchingAnts without dashArray)', stroke: { type: 'solid', marchingAnts: true, colors: '#f97316', widths: 3 } },
+        { key: 'glow', label: 'glow', stroke: { type: 'solid', glow: '0 0 8px rgba(56, 189, 248, 0.85)', colors: '#38bdf8', widths: 3 } },
+        {
+          key: 'gradient-with-fillstops',
+          label: 'gradient stroke + fill.stops',
+          stroke: { type: 'solid', colors: 'gradient', widths: 4 },
+          fill: {
+            color: '#1e293b',
+            stops: [
+              { offset: '0%', color: '#38bdf8' },
+              { offset: '100%', color: '#ec4899' },
+            ],
+          },
+        },
+      ];
+
+      for (const sc of styleConfigs) {
+        for (const shapeName of coreTargets) {
+          const id = `B1-${sc.key}-${shapeName}`;
+          const { stage } = createSampleCard(gridCore, `${sc.label} on ${shapeName}`, sc.key, { roomy: true });
+          const ref = UI.createButton(shapeName, {
+            content: `${shapeName}`,
+            dimensions: { width: 140, height: 80 },
+            fill: sc.fill || '#1e293b',
+            stroke: sc.stroke,
+            reference: false,
+          });
+          mountToStage(stage, ref);
+          trackShape(id, shapeName, ref, { width: 140, height: 80 });
+        }
+      }
+
+      // Isolated gradient-stroke probes without fill.stops + on axis-aligned rectangle
+      for (const shapeName of ['rectangle', 'hexagon']) {
+        const id = `B1-gradient-no-fillstops-${shapeName}`;
+        const { stage } = createSampleCard(
+          gridCore,
+          `gradient stroke WITHOUT fill.stops (${shapeName})`,
+          'Probe',
+          { roomy: true }
+        );
+        const ref = UI.createButton(shapeName, {
+          content: 'no fill.stops',
+          dimensions: { width: 150, height: 80 },
+          fill: '#1e293b',
+          stroke: { type: 'solid', colors: 'gradient', widths: 4 },
+          reference: false,
+        });
+        mountToStage(stage, ref);
+        trackShape(id, shapeName, ref, { width: 150, height: 80 });
+      }
+
+      // Capability probe & actual samples for 'double' stroke
+      const hasDoubleStroke = StrokeRegistry.has('double');
+      {
+        const { stage } = createSampleCard(
+          gridCore,
+          'double stroke capability probe',
+          hasDoubleStroke ? 'Registered' : 'Missing',
+          { col: true }
+        );
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.setAttribute('data-double-probe', String(hasDoubleStroke));
+        note.textContent = `StrokeRegistry.has('double') === ${hasDoubleStroke} (Registered: ${StrokeRegistry.list().join(', ')})`;
+        stage.appendChild(note);
+      }
+      if (hasDoubleStroke) {
+        const doubleTargets = ['rectangle', 'circle', 'pill', 'hexagon', 'triangle', 'halfbox'];
+        for (const shapeName of doubleTargets) {
+          const id = `B1-double-${shapeName}`;
+          const useCard = CARD_SHAPES.has(shapeName);
+          const { stage } = createSampleCard(gridCore, `double on ${shapeName}`, 'double', { roomy: true });
+          const attrs = {
+            content: shapeName,
+            dimensions: { width: 140, height: 80 },
+            fill: '#1e293b',
+            stroke: { type: 'double', widths: 2 },
+            reference: false,
+          };
+          const ref = useCard ? UI.createCard(shapeName, attrs) : UI.createButton(shapeName, attrs);
+          mountToStage(stage, ref);
+          trackShape(id, shapeName, ref, { width: 140, height: 80 });
+        }
+      }
+
+      // B2: Partial-array multi-segment per-edge colors & widths
+      const gridMulti = createSubGrid(sec, 'B2. Partial-Array Multi-Segment Per-Edge Colors & Widths');
+      for (const shapeName of ['triangle', 'rectangle', 'hexagon', 'pizza', 'halfbox']) {
+        const id = `B2-multiseg-${shapeName}`;
+        const useCard = shapeName === 'halfbox';
+        const { stage } = createSampleCard(gridMulti, `${shapeName} partial colors/widths`, 'Multi-seg', { roomy: true });
+        const attrs = {
+          content: shapeName,
+          dimensions: { width: 150, height: 95 },
+          fill: '#334155',
+          stroke: {
+            colors: ['#ef4444', '#22c55e'],
+            widths: [4, 2],
+          },
+          reference: false,
+        };
+        const ref = useCard ? UI.createCard(shapeName, attrs) : UI.createButton(shapeName, attrs);
+        mountToStage(stage, ref);
+        trackShape(id, shapeName, ref, { width: 150, height: 95 });
+      }
+
+      // B3: 8 StrokeVariants gallery on straight (rectangle) and curved (circle) shapes
+      const gridVar = createSubGrid(sec, 'B3. Procedural StrokeVariants Gallery (8 types on rectangle & circle)');
+      const variantSpecs = [
+        { type: 'zigzag', opts: { amplitude: 4, frequency: 12, colors: '#38bdf8', widths: 2 } },
+        { type: 'circlezig', opts: { amplitude: 4, frequency: 14, radius: 0.6, colors: '#a855f7', widths: 2 } },
+        { type: 'shape', opts: { shape: 'circle', size: 6, gap: 6, colors: '#10b981', widths: 2 } },
+        { type: 'brush', opts: { density: 1, seed: 42, colors: '#f59e0b', widths: 4 } },
+        { type: 'spaghetti', opts: { strands: 3, amplitude: 3, seed: 7, colors: '#ec4899', widths: 1.5 } },
+        { type: 'vapour', opts: { density: 1.2, seed: 11, colors: '#06b6d4', widths: 3 } },
+        { type: 'oil', opts: { density: 1, seed: 23, colors: '#84cc16', widths: 3 } },
+        { type: 'gapfill', opts: { gap: 8, colors: '#f43f5e', widths: 3 } },
+      ];
+      for (const vs of variantSpecs) {
+        for (const shapeName of ['rectangle', 'circle']) {
+          const id = `B3-${vs.type}-${shapeName}`;
+          const { stage } = createSampleCard(gridVar, `${vs.type} on ${shapeName}`, vs.type, { roomy: true });
+          const ref = UI.createButton(shapeName, {
+            content: vs.type,
+            dimensions: { width: 140, height: 90 },
+            fill: '#1e293b',
+            stroke: { type: vs.type, ...vs.opts },
+            reference: false,
+          });
+          mountToStage(stage, ref);
+          trackShape(id, shapeName, ref, { width: 140, height: 90 });
+        }
+      }
+    }
+
+    // =========================================================================
+    // BATCH C — TEXT
+    // =========================================================================
+    function renderBatchC() {
+      const sec = createBatchSection('batch-C', 'Batch C — Text (6 Variants, Wrapping, 120x40 fitToContainer & Shaped Hosts)');
+
+      // C1: All 6 variants with short & long wrapping text
+      const gridVariants = createSubGrid(sec, 'C1. All 6 Text Variants (Short vs Long Wrapping Text)');
+      const textVariants = [
+        { key: 'default', variant: 'default', extra: {} },
+        {
+          key: 'gradient',
+          variant: 'gradient',
+          extra: { fill: { stops: ['#2563eb', '#ec4899'], angle: 90 } },
+        },
+        { key: 'outline', variant: 'outline', extra: {} },
+        { key: 'glow', variant: 'glow', extra: {} },
+        { key: 'shimmer', variant: 'shimmer', extra: {} },
+        { key: 'typewriter-typing', variant: 'typewriter', extra: { behaviour: { mode: 'typing', speed: 25 } } },
+        { key: 'typewriter-clip', variant: 'typewriter', extra: { behaviour: { mode: 'clip', speed: 30 } } },
+      ];
+
+      const shortTxt = 'Alpha Status';
+      const longTxt = 'Responsive telemetry summary designed to wrap cleanly across lines without horizontal viewport overflow.';
+
+      for (const tv of textVariants) {
+        for (const [kind, content] of [['short', shortTxt], ['long', longTxt]]) {
+          const id = `C1-${tv.key}-${kind}`;
+          const { stage } = createSampleCard(gridVariants, `${tv.key} (${kind})`, tv.variant, { col: true });
+          const ref = UI.createText(tv.variant, {
+            content,
+            tag: kind === 'long' ? 'p' : 'span',
+            typography: { fontSize: '18px', fontWeight: '600' },
+            ...tv.extra,
+            reference: false,
+          });
+          mountToStage(stage, ref);
+          trackText(id, tv.key, ref);
+        }
+      }
+
+      // C2: Tight 120x40 containers (fitToContainer: true vs false)
+      const gridTight = createSubGrid(sec, 'C2. Tight 120x40 Containers (fitToContainer: true [minFontSize:10] vs false)');
+      const tightVariants = ['default', 'gradient', 'outline', 'glow', 'shimmer', 'typewriter'];
+      for (const variant of tightVariants) {
+        for (const fit of [true, false]) {
+          const id = `C2-${variant}-fit-${fit}`;
+          const { stage } = createSampleCard(
+            gridTight,
+            `${variant} 120x40 fitToContainer:${fit}`,
+            fit ? 'fit:true' : 'fit:false'
+          );
+          const box = document.createElement('div');
+          box.className = 'audit-tight-box';
+          stage.appendChild(box);
+
+          const extra =
+            variant === 'gradient'
+              ? { fill: { stops: ['#38bdf8', '#c084fc'] } }
+              : variant === 'typewriter'
+                ? { behaviour: { mode: 'typing', speed: 30 } }
+                : {};
+          const ref = UI.createText(variant, {
+            content: 'Overflowing Headline Text Sample',
+            dimensions: { width: 120, height: 40 },
+            typography: { fontSize: '24px', fontWeight: '600' },
+            fitToContainer: fit,
+            minFontSize: 10,
+            ...extra,
+            reference: false,
+          });
+          mountToStage(box, ref);
+          trackText(id, `${variant}-tight`, ref);
+        }
+      }
+
+      // C3: Text inside shaped hosts
+      const gridHosted = createSubGrid(sec, 'C3. Text Inside Shaped Hosts (triangle, pizza, star, cloud, hexagon)');
+      const hostShapes = ['triangle', 'pizza', 'star', 'cloud', 'hexagon'];
+      for (const shapeName of hostShapes) {
+        const id = `C3-host-${shapeName}`;
+        const { stage } = createSampleCard(gridHosted, `Text inside ${shapeName}`, shapeName, { roomy: true });
+        const ref = UI.createButton(shapeName, {
+          content: `Deploy ${shapeName.toUpperCase()}`,
+          dimensions: { width: 150, height: 110 },
+          fill: '#1d4ed8',
+          stroke: { widths: 3 },
+          reference: false,
+        });
+        const hostEl = mountToStage(stage, ref);
+        trackShape(id, shapeName, ref, { width: 150, height: 110 });
+        const innerLabel = hostEl?.querySelector('.fw-btn__label, .fw-text');
+        if (innerLabel) trackText(`${id}-label`, 'hosted-label', innerLabel);
+      }
+    }
+
+    // =========================================================================
+    // BATCH D — BASECOMPONENT
+    // =========================================================================
+    function renderBatchD() {
+      const sec = createBatchSection('batch-D', 'Batch D — BaseComponent (Universal href/target/rel, htmlAttributes & DOM Adoption)');
+
+      // D1: Universal href/target/rel on Text + setHref('') cleanup
+      const gridLinks = createSubGrid(sec, 'D1. Universal href/target/rel on Text & setHref("") Live Cleanup');
+      {
+        const { stage } = createSampleCard(gridLinks, 'Text href + _blank + noopener', 'href', { col: true });
+        const ref1 = UI.createText('default', {
+          content: 'External Docs Link',
+          href: '#docs-blank',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          reference: false,
+        });
+        const el1 = mountToStage(stage, ref1);
+        trackText('D1-text-blank', 'default', ref1);
+        baseChecks.linkAttrs.blank = {
+          dataHref: el1.getAttribute('data-href'),
+          dataTarget: el1.getAttribute('data-target'),
+          dataRel: el1.getAttribute('data-rel'),
+          hasLinkClass: el1.classList.contains('fw-has-link'),
+          role: el1.getAttribute('role'),
+          tabindex: el1.getAttribute('tabindex'),
+          cursor: el1.style.cursor,
+        };
+      }
+      {
+        const { stage } = createSampleCard(gridLinks, 'Text href + _self', 'href', { col: true });
+        const ref2 = UI.createText('default', {
+          content: 'Same-Tab Anchor Link',
+          href: '#docs-self',
+          target: '_self',
+          reference: false,
+        });
+        const el2 = mountToStage(stage, ref2);
+        trackText('D1-text-self', 'default', ref2);
+        baseChecks.linkAttrs.self = {
+          dataHref: el2.getAttribute('data-href'),
+          dataTarget: el2.getAttribute('data-target'),
+          hasLinkClass: el2.classList.contains('fw-has-link'),
+          role: el2.getAttribute('role'),
+          tabindex: el2.getAttribute('tabindex'),
+        };
+      }
+      {
+        const { stage } = createSampleCard(gridLinks, 'Text href + named target "docsFrame" + setHref("") cleanup', 'Cleanup', { col: true });
+        const ref3 = UI.createText('default', {
+          content: 'Named Frame -> Cleared Link',
+          href: '#docs-frame',
+          target: 'docsFrame',
+          reference: false,
+        });
+        const el3 = mountToStage(stage, ref3);
+        const beforeClear = {
+          dataHref: el3.getAttribute('data-href'),
+          dataTarget: el3.getAttribute('data-target'),
+          role: el3.getAttribute('role'),
+          tabindex: el3.getAttribute('tabindex'),
+          cursor: el3.style.cursor,
+          hasLinkClass: el3.classList.contains('fw-has-link'),
+        };
+        ref3.setHref('');
+        const afterClear = {
+          dataHref: el3.getAttribute('data-href'),
+          dataTarget: el3.getAttribute('data-target'),
+          role: el3.getAttribute('role'),
+          tabindex: el3.getAttribute('tabindex'),
+          cursor: el3.style.cursor,
+          hasLinkClass: el3.classList.contains('fw-has-link'),
+        };
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent = `After setHref(''): role=${afterClear.role}, tabindex=${afterClear.tabindex}, cursor="${afterClear.cursor}"`;
+        stage.appendChild(note);
+        trackText('D1-text-named-clear', 'default', ref3);
+        baseChecks.linkAttrs.namedAndCleared = { beforeClear, afterClear };
+      }
+
+      // D2: htmlAttributes & user role/tabindex/cursor preservation
+      const gridHtmlAttrs = createSubGrid(sec, 'D2. htmlAttributes & User role/tabindex/cursor Preservation');
+      {
+        const { stage } = createSampleCard(gridHtmlAttrs, 'Text with htmlAttributes + user role/tabindex/cursor', 'htmlAttributes', { col: true });
+        const refT = UI.createText('default', {
+          content: 'Custom Attrs + Preserved Role',
+          href: '#custom-role',
+          css: { cursor: 'grab' },
+          htmlAttributes: {
+            title: 'Audit Tooltip',
+            role: 'button',
+            tabindex: '2',
+            'data-audit': 'text-attr',
+            'aria-describedby': 'audit-status',
+            'data-flag': true,
+            hidden: false,
+          },
+          reference: false,
+        });
+        const elT = mountToStage(stage, refT);
+        refT.setHref('');
+        baseChecks.htmlAttrs.textPreservedAfterSetHrefClear = {
+          title: elT.getAttribute('title'),
+          role: elT.getAttribute('role'),
+          tabindex: elT.getAttribute('tabindex'),
+          dataAudit: elT.getAttribute('data-audit'),
+          ariaDescribedBy: elT.getAttribute('aria-describedby'),
+          dataFlag: elT.hasAttribute('data-flag'),
+          hiddenAttrPresent: elT.hasAttribute('hidden'),
+          cursor: elT.style.cursor,
+        };
+        trackText('D2-text-attrs', 'default', refT);
+      }
+      {
+        const { stage } = createSampleCard(gridHtmlAttrs, 'Button with htmlAttributes', 'htmlAttributes', { col: true });
+        const refB = UI.createButton('rectangle', {
+          content: 'Attr Button',
+          dimensions: { width: 150, height: 50 },
+          htmlAttributes: {
+            title: 'Button Tooltip',
+            'data-audit': 'btn-attr',
+            'aria-describedby': 'audit-status',
+          },
+          reference: false,
+        });
+        const elB = mountToStage(stage, refB);
+        baseChecks.htmlAttrs.button = {
+          title: elB.getAttribute('title'),
+          dataAudit: elB.getAttribute('data-audit'),
+          ariaDescribedBy: elB.getAttribute('aria-describedby'),
+        };
+        trackShape('D2-btn-attrs', 'rectangle', refB, { width: 150, height: 50 });
+      }
+
+      // D3: Adopted existing DOM elements + invalid selector probes
+      const gridAdopt = createSubGrid(sec, 'D3. Existing DOM Element Adoption & Invalid-Selector Checks');
+      {
+        const { stage } = createSampleCard(gridAdopt, 'Adopted #adopt-target-id & .adopt-target-cls', 'Adopt', { col: true });
+        const spanNode = document.createElement('span');
+        spanNode.id = 'adopt-target-id';
+        spanNode.className = 'pre-existing-cls';
+        spanNode.textContent = 'Existing Span Text';
+        stage.appendChild(spanNode);
+
+        const pNode = document.createElement('p');
+        pNode.className = 'adopt-target-cls';
+        pNode.textContent = 'Existing Paragraph';
+        stage.appendChild(pNode);
+
+        const spanRef = UI.createText('default', {
+          element: '#adopt-target-id',
+          typography: { fontWeight: '700' },
+          reference: false,
+        });
+        const pRef = UI.createText('default', {
+          target: '.adopt-target-cls',
+          fill: '#2563eb',
+          reference: false,
+        });
+
+        baseChecks.adoptedPreservedText = {
+          spanText: spanNode.textContent,
+          spanHasPreClass: spanNode.classList.contains('pre-existing-cls'),
+          pText: pNode.textContent,
+        };
+        baseChecks.adoptedNoDuplicate = {
+          spanCount: document.querySelectorAll('#adopt-target-id').length,
+          pCount: document.querySelectorAll('.adopt-target-cls').length,
+          spanSameNode: spanRef?.getElement?.() === spanNode,
+          pSameNode: pRef?.getElement?.() === pNode,
+        };
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent =
+          `span="${spanNode.textContent}" (count=${baseChecks.adoptedNoDuplicate.spanCount}), ` +
+          `p="${pNode.textContent}" (count=${baseChecks.adoptedNoDuplicate.pCount})`;
+        stage.appendChild(note);
+
+        trackText('D3-adopted-span', 'default', spanNode);
+        trackText('D3-adopted-p', 'default', pNode);
+      }
+
+      // Isolated invalid-selector checks on Text, Button, ShapedButton, Card, ShapedCard
+      {
+        const { stage } = createSampleCard(gridAdopt, 'Invalid Selector (#nonexistent-adopt-id) Probe', 'Probe', { col: true });
+        inNegativeProbe = true;
+        let textRes = null;
+        let btnRes = null;
+        let shapedBtnRes = null;
+        let cardRes = null;
+        let shapedCardRes = null;
+        try {
+          textRes = UI.createText('default', { element: '#nonexistent-adopt-id', content: 'Fallback' });
+          btnRes = UI.createButton('pizza', { element: '#nonexistent-adopt-id', content: 'Fallback' });
+          shapedBtnRes = UI.createButton('rectangle', { element: '#nonexistent-adopt-id', content: 'Fallback' });
+          cardRes = UI.createCard('card', { element: '#nonexistent-adopt-id', content: 'Fallback' });
+          shapedCardRes = UI.createCard('hexagon', { element: '#nonexistent-adopt-id', content: 'Fallback' });
+        } finally {
+          inNegativeProbe = false;
+        }
+
+        // Remove any unintended fallback elements from document.body so they don't pollute page layout
+        [textRes, btnRes, shapedBtnRes, cardRes, shapedCardRes].forEach((node) => {
+          if (node instanceof Node && node.parentNode) node.parentNode.removeChild(node);
+        });
+
+        baseChecks.invalidSelectorReturnedNull = {
+          Text: textRes === null,
+          Button: btnRes === null,
+          ShapedButton: shapedBtnRes === null,
+          Card: cardRes === null,
+          ShapedCard: shapedCardRes === null,
+        };
+
+        const note = document.createElement('div');
+        note.className = 'audit-note';
+        note.textContent = `Returned null? ${JSON.stringify(baseChecks.invalidSelectorReturnedNull)}`;
+        stage.appendChild(note);
+      }
+    }
+
+    if (activeBatch === 'all' || activeBatch === 'A') renderBatchA();
+    if (activeBatch === 'all' || activeBatch === 'B') renderBatchB();
+    if (activeBatch === 'all' || activeBatch === 'C') renderBatchC();
+    if (activeBatch === 'all' || activeBatch === 'D') renderBatchD();
+
+    document.getElementById('audit-status').textContent =
+      `Batch: ${activeBatch} | Theme: ${initialTheme} | Shapes: ${trackedShapes.length} | Texts: ${trackedTexts.length}`;
+
+    // =========================================================================
+    // Deterministic DOM Inspection API (window.__AUDIT__)
+    // =========================================================================
+    function collectDefsCollisions() {
+      const ids = Array.from(document.querySelectorAll('svg defs [id]')).map((n) => n.id);
+      const counts = new Map();
+      const duplicates = [];
+      for (const id of ids) {
+        const next = (counts.get(id) || 0) + 1;
+        counts.set(id, next);
+        if (next === 2) duplicates.push(id);
+      }
+      return {
+        totalIds: ids.length,
+        uniqueIds: counts.size,
+        duplicates,
+      };
+    }
+
+    function collectShapeMetrics() {
+      return trackedShapes.map((entry) => {
+        const rect = entry.el.getBoundingClientRect();
+        const svg = entry.el.querySelector(':scope > svg.fw-shape__svg');
+        const svgRect = svg ? svg.getBoundingClientRect() : null;
+        const mode = entry.ref ? entry.ref.getShapeMode() : (svg && svg.style.display !== 'none' ? 'svg' : 'css');
+        const parent = entry.el.parentElement;
+        const parentRect = parent ? parent.getBoundingClientRect() : null;
+        const parentCs = parent ? getComputedStyle(parent) : null;
+        const clippedByParent = Boolean(
+          parent &&
+            parentRect &&
+            parentCs &&
+            (parentCs.overflowX !== 'visible' || parentCs.overflowY !== 'visible') &&
+            (rect.left < parentRect.left - 1 ||
+              rect.right > parentRect.right + 1 ||
+              rect.top < parentRect.top - 1 ||
+              rect.bottom > parentRect.bottom + 1)
+        );
+        return {
+          id: entry.id,
+          shape: entry.shape,
+          mode,
+          rect: {
+            x: Number(rect.x.toFixed(2)),
+            y: Number(rect.y.toFixed(2)),
+            width: Number(rect.width.toFixed(2)),
+            height: Number(rect.height.toFixed(2)),
+          },
+          widthDiff: entry.expectedW !== null ? Number((rect.width - entry.expectedW).toFixed(2)) : 0,
+          heightDiff: entry.expectedH !== null ? Number((rect.height - entry.expectedH).toFixed(2)) : 0,
+          aspectRatio: rect.height > 0 ? Number((rect.width / rect.height).toFixed(4)) : null,
+          isSquare1to1: Math.abs(rect.width - rect.height) <= 0.5,
+          svgRect: svgRect
+            ? {
+                x: Number(svgRect.x.toFixed(2)),
+                y: Number(svgRect.y.toFixed(2)),
+                width: Number(svgRect.width.toFixed(2)),
+                height: Number(svgRect.height.toFixed(2)),
+              }
+            : null,
+          clippedByParent,
+        };
+      });
+    }
+
+    function collectTextMetrics() {
+      return trackedTexts.map((entry) => {
+        const el = entry.el;
+        const rect = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const fontSizePx = parseFloat(cs.fontSize) || 0;
+        return {
+          id: entry.id,
+          variant: entry.variant,
+          rect: {
+            x: Number(rect.x.toFixed(2)),
+            y: Number(rect.y.toFixed(2)),
+            width: Number(rect.width.toFixed(2)),
+            height: Number(rect.height.toFixed(2)),
+          },
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+          overflowsX: el.scrollWidth > el.clientWidth + 1,
+          overflowsY: el.scrollHeight > el.clientHeight + 1,
+          computedFontSizePx: Number(fontSizePx.toFixed(2)),
+          below10px: fontSizePx < 10,
+          color: cs.color,
+          backgroundImage: cs.backgroundImage,
+          webkitTextStroke: cs.webkitTextStroke || cs.getPropertyValue('-webkit-text-stroke') || '',
+        };
+      });
+    }
+
+    window.__AUDIT__ = {
+      errors: auditErrors,
+      probeErrors,
+      collectMetrics() {
+        const primaryParity = parityPairs[0] || null;
+        return {
+          batch: activeBatch,
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          theme: document.documentElement.dataset.theme,
+          pageOverflow: {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            hasOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          },
+          defsCollisions: collectDefsCollisions(),
+          shapes: collectShapeMetrics(),
+          texts: collectTextMetrics(),
+          cssToSvgParity: primaryParity
+            ? {
+                ...primaryParity,
+                pairs: parityPairs,
+              }
+            : { pairs: [] },
+          baseComponentChecks: baseChecks,
+          errors: [...auditErrors],
+        };
+      },
+    };
+  </script>
+</body>
+</html>

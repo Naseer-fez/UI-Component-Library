@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>createPizzaButton Prototype</title>
+  <link rel="stylesheet" href="pizza-button.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .card span {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="dark">
+  <h2>createPizzaButton(options)</h2>
+  <div class="grid" id="demo"></div>
+
+  <script src="pizza-button.js"></script>
+  <script>
+    const demo = document.getElementById('demo');
+
+    function addCard(labelText, btnApi) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.appendChild(btnApi.getElement());
+      const caption = document.createElement('span');
+      caption.textContent = labelText;
+      card.appendChild(caption);
+      demo.appendChild(card);
+    }
+
+    // 1. Default (auto size, theme-aware border)
+    const b1 = createPizzaButton({
+      text: 'Default Slice',
+      onClick: () => b1.setText('Clicked!'),
+    });
+    addCard('Default (auto size)', b1);
+
+    // 2. 3-color border + varied stroke widths
+    const b2 = createPizzaButton({
+      text: '3-Color Border',
+      width: 170,
+      height: 76,
+      cornerRadius: 12,
+      fill: '#1e293b',
+      borderColors: ['#f43f5e', '#38bdf8', '#22c55e'],
+      borderWidths: [3, 4, 2],
+    });
+    addCard('3-Color + Varied Widths', b2);
+
+    // 3. Gradient fill + outer glow shadow
+    const b3 = createPizzaButton({
+      text: 'Gradient + Glow',
+      width: 180,
+      height: 80,
+      cornerRadius: 14,
+      fill: {
+        stops: [
+          { offset: '0%', color: '#ec4899' },
+          { offset: '100%', color: '#8b5cf6' },
+        ],
+      },
+      borderColors: ['#fbcfe8', '#ffffff', '#ddd6fe'],
+      borderWidths: [2, 2.5, 2],
+      shadow: '0 6px 18px rgba(236, 72, 153, 0.55)',
+    });
+    addCard('Gradient + Shadow', b3);
+
+    // 4. Flipped 180° (text stays upright)
+    const b4 = createPizzaButton({
+      text: 'Flipped 180°',
+      width: 165,
+      height: 74,
+      cornerRadius: 8,
+      angle: 180,
+      fill: '#0ea5e9',
+      borderColors: ['#bae6fd', '#ffffff', '#bae6fd'],
+      shadow: '0 4px 12px rgba(14, 165, 233, 0.45)',
+    });
+    addCard('Flipped 180°', b4);
+  </script>
+</body>
+</html>

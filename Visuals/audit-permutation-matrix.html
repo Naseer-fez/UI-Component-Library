@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Permutation &amp; Stress QA Matrix — 32 Widgets, 16 Shapes, 10 Strokes, 6 States</title>
+  <style>
+    @layer audit {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --audit-bg: #f8fafc;
+        --audit-surface: #ffffff;
+        --audit-border: #cbd5e1;
+        --audit-text: #0f172a;
+        --audit-muted: #475569;
+        --audit-accent: #2563eb;
+        --audit-badge-bg: #eff6ff;
+        --audit-badge-fg: #1d4ed8;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --audit-bg: #0f172a;
+        --audit-surface: #1e293b;
+        --audit-border: #334155;
+        --audit-text: #f8fafc;
+        --audit-muted: #94a3b8;
+        --audit-accent: #38bdf8;
+        --audit-badge-bg: #0c4a6e;
+        --audit-badge-fg: #bae6fd;
+      }
+
+      html, body {
+        margin: 0;
+        max-width: 100%;
+        background-color: var(--audit-bg);
+        color: var(--audit-text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.45;
+      }
+
+      body {
+        padding: clamp(10px, 2.5vw, 24px);
+      }
+
+      .audit-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        background: var(--audit-surface);
+        border: 1px solid var(--audit-border);
+        border-radius: 12px;
+        min-width: 0;
+      }
+
+      .audit-header__title {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      .audit-header__subtitle {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: var(--audit-muted);
+      }
+
+      .audit-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .audit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        border: 1px solid var(--audit-border);
+        background: var(--audit-bg);
+        color: var(--audit-text);
+        cursor: pointer;
+      }
+
+      .audit-btn:hover {
+        border-color: var(--audit-accent);
+      }
+
+      .audit-section {
+        margin-bottom: 28px;
+        min-width: 0;
+        overflow-x: clip;
+      }
+
+      .audit-section__heading {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .audit-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .audit-grid--compact {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .audit-grid--wide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .audit-card {
+        background: var(--audit-surface);
+        border: 1px solid var(--audit-border);
+        border-radius: 12px;
+        padding: 14px;
+        min-width: 0;
+        overflow-x: clip;
+        overflow-y: visible;
+      }
+
+      .audit-card__label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--audit-muted);
+      }
+
+      .audit-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--audit-badge-bg);
+        color: var(--audit-badge-fg);
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+
+      .audit-stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-width: 0;
+        overflow: visible;
+      }
+
+      .audit-stage--col {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+      }
+
+      .audit-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .audit-output {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--audit-border);
+        background: var(--audit-bg);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-width: 100%;
+      }
+
+      .audit-stack-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .audit-narrow-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .audit-counter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .audit-counter {
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--audit-border);
+        background: var(--audit-bg);
+        font-size: 0.78rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+      window.__auditErrors = [];
+      window.addEventListener('error', (e) => {
+        window.__auditErrors.push({ type: 'error', message: e.message || String(e) });
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        window.__auditErrors.push({ type: 'rejection', message: String(e.reason || e) });
+      });
+      const origErr = console.error.bind(console);
+      console.error = (...args) => {
+        window.__auditErrors.push({ type: 'console.error', message: args.map(String).join(' ') });
+        origErr(...args);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Permutation &amp; Stress QA Matrix</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Permutation navigation">
+      <a class="audit-btn" href="#sec-widgets">32 Widgets</a>
+      <a class="audit-btn" href="#sec-shapes">16 Shapes</a>
+      <a class="audit-btn" href="#sec-strokes">10 Strokes</a>
+      <a class="audit-btn" href="#sec-states">6 States</a>
+      <a class="audit-btn" href="#sec-surfaces">Surfaces</a>
+      <a class="audit-btn" href="#sec-text-scale">Text Scale</a>
+      <a class="audit-btn" href="#sec-loaders">Loaders</a>
+      <a class="audit-btn" href="#sec-banners">Banners</a>
+      <a class="audit-btn" href="#sec-table-scroll">Table Scroll</a>
+      <a class="audit-btn" href="#sec-sandbox">Sandbox</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn" data-testid="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <main id="audit-root"></main>
+
+  <script type="module">
+    import { UI } from '../UI.js';
+
+    const root = document.getElementById('audit-root');
+    const createdRefs = [];
+    const liveThemeBanners = [];
+
+    function getTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function setTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.body.classList.toggle('dark', next === 'dark');
+      for (const b of liveThemeBanners) {
+        if (typeof b?.setTheme === 'function') b.setTheme(next);
+      }
+      refreshStatus();
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    });
+
+    function makeSection(id, title) {
+      const sec = document.createElement('section');
+      sec.className = 'audit-section';
+      sec.id = id;
+      const h2 = document.createElement('h2');
+      h2.className = 'audit-section__heading';
+      h2.textContent = title;
+      sec.appendChild(h2);
+      root.appendChild(sec);
+      return sec;
+    }
+
+    function makeGrid(parent, variant = 'default') {
+      const g = document.createElement('div');
+      g.className =
+        variant === 'compact'
+          ? 'audit-grid--compact'
+          : variant === 'wide'
+            ? 'audit-grid--wide'
+            : 'audit-grid';
+      parent.appendChild(g);
+      return g;
+    }
+
+    function makeCard(parent, title, badgeText = '', col = true, extraAttrs = {}) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+      for (const [k, v] of Object.entries(extraAttrs)) {
+        card.setAttribute(k, v);
+      }
+      const label = document.createElement('div');
+      label.className = 'audit-card__label';
+      const span = document.createElement('span');
+      span.textContent = title;
+      label.appendChild(span);
+      if (badgeText) {
+        const badge = document.createElement('span');
+        badge.className = 'audit-badge';
+        badge.textContent = badgeText;
+        label.appendChild(badge);
+      }
+      card.appendChild(label);
+      const stage = document.createElement('div');
+      stage.className = col ? 'audit-stage audit-stage--col' : 'audit-stage';
+      card.appendChild(stage);
+      parent.appendChild(card);
+      return { card, stage };
+    }
+
+    function mount(stage, refOrEl) {
+      const el = typeof refOrEl?.getElement === 'function' ? refOrEl.getElement() : refOrEl;
+      if (el) stage.appendChild(el);
+      if (refOrEl) createdRefs.push(refOrEl);
+      return refOrEl;
+    }
+
+    // Offline SVG & WAV generators (zero external network requests)
+    function makeSvgDataUrl(label, bg1 = '#1e3a8a', bg2 = '#0284c7', w = 320, h = 180) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient></defs>
+        <rect width="${w}" height="${h}" fill="url(#g)" rx="8"/>
+        <text x="${w / 2}" y="${h / 2}" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#ffffff">${label}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function makeSilentWavDataUrl() {
+      const sampleRate = 8000;
+      const numSamples = 4000;
+      const buffer = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples, true);
+      for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
+      const bytes = new Uint8Array(buffer);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return `data:audio/wav;base64,${btoa(bin)}`;
+    }
+
+    const silentWav = makeSilentWavDataUrl();
+    const imgDataUrl = makeSvgDataUrl('Image Asset', '#2563eb', '#7c3aed', 280, 140);
+    const posterDataUrl = makeSvgDataUrl('Video Poster', '#0f766e', '#0284c7', 320, 180);
+
+    // =========================================================================
+    // SECTION 1 — ALL 32 WIDGETS
+    // =========================================================================
+    const secWidgets = makeSection('sec-widgets', '1. All 32 Widgets');
+    const widgetsGrid = makeGrid(secWidgets);
+
+    function addWidgetCard(name, category, factory, col = true) {
+      const { stage } = makeCard(widgetsGrid, name, category, col, { 'data-widget-card': name });
+      const ref = factory();
+      const el = typeof ref?.getElement === 'function' ? ref.getElement() : ref;
+      if (el) el.setAttribute('data-widget', name);
+      mount(stage, ref);
+      return ref;
+    }
+
+    // Layout & Containers (6)
+    addWidgetCard('Row', 'Layout', () => UI.createRow('default', {
+      gap: 8,
+      wrap: true,
+      dimensions: { width: '100%' },
+      children: [
+        { component: 'text', tag: 'span', content: 'Row A' },
+        { component: 'text', tag: 'span', content: 'Row B' },
+      ],
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Column', 'Layout', () => UI.createColumn('default', {
+      gap: 6,
+      dimensions: { width: '100%' },
+      children: [
+        { component: 'text', tag: 'span', content: 'Col Top' },
+        { component: 'text', tag: 'span', content: 'Col Bottom' },
+      ],
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Grid', 'Layout', () => UI.createGrid('default', {
+      columns: 2,
+      gap: 8,
+      dimensions: { width: '100%' },
+      children: [
+        { component: 'card', variant: 'rectangle', content: 'Cell 1', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+        { component: 'card', variant: 'rectangle', content: 'Cell 2', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+      ],
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Stack', 'Layout', () => {
+      const base = UI.createCard('rectangle', {
+        content: 'Stack Base',
+        dimensions: { width: '100%', height: 90 },
+        interactive: false,
+        reference: false,
+      }, { autoAppend: false });
+      const pin = document.createElement('span');
+      pin.className = 'audit-stack-badge';
+      pin.textContent = 'Pinned';
+      return UI.createStack('default', {
+        dimensions: { width: '100%', height: 90 },
+        children: [base, { child: pin, pinEdges: { top: 8, right: 8 }, zIndex: 2 }],
+        reference: false,
+      }, { autoAppend: false });
+    });
+
+    addWidgetCard('Dynamic', 'Layout', () => UI.createDynamic('default', {
+      defaultView: 'one',
+      dimensions: { width: '100%' },
+      views: {
+        one: { component: 'text', tag: 'p', content: 'Dynamic View 1' },
+        two: { component: 'text', tag: 'p', content: 'Dynamic View 2' },
+      },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Card', 'Layout', () => UI.createCard('rectangle', {
+      content: 'Card Surface',
+      dimensions: { width: '100%', height: 'auto' },
+      interactive: false,
+      reference: false,
+    }, { autoAppend: false }));
+
+    // Landmarks (5)
+    addWidgetCard('Nav', 'Landmark', () => {
+      const nav = UI.createNav('default', { ariaLabel: 'Widget Nav', reference: false }, { autoAppend: false });
+      nav.append({ component: 'link', variant: 'default', href: '#sec-widgets', content: 'Nav Item' });
+      return nav;
+    });
+
+    addWidgetCard('Header', 'Landmark', () => {
+      const hdr = UI.createHeader('default', { ariaLabel: 'Widget Header', reference: false }, { autoAppend: false });
+      hdr.append({ component: 'text', tag: 'span', content: 'Header Landmark' });
+      return hdr;
+    });
+
+    addWidgetCard('Main', 'Landmark', () => {
+      const mn = UI.createMain('default', { ariaLabel: 'Widget Main', reference: false }, { autoAppend: false });
+      mn.append({ component: 'text', tag: 'span', content: 'Main Landmark' });
+      return mn;
+    });
+
+    addWidgetCard('Section', 'Landmark', () => {
+      const sc = UI.createSection('default', { ariaLabel: 'Widget Section', reference: false }, { autoAppend: false });
+      sc.append({ component: 'text', tag: 'span', content: 'Section Landmark' });
+      return sc;
+    });
+
+    addWidgetCard('Footer', 'Landmark', () => {
+      const ft = UI.createFooter('default', { ariaLabel: 'Widget Footer', reference: false }, { autoAppend: false });
+      ft.append({ component: 'text', tag: 'span', content: 'Footer Landmark' });
+      return ft;
+    });
+
+    // Form Controls & Input (6)
+    addWidgetCard('Form', 'Form', () => UI.createForm('default', {
+      name: 'widget_sample_form',
+      preventDefault: true,
+      children: [
+        { component: 'input', variant: 'rectangle', placeholder: 'Form Field', ariaLabel: 'Form Field', dimensions: { width: '100%', height: 40 } },
+      ],
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Input', 'Form', () => UI.createInput('rectangle', {
+      placeholder: 'Input control',
+      ariaLabel: 'Widget Input',
+      dimensions: { width: '100%', height: 42 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Textarea', 'Form', () => UI.createTextarea('rectangle', {
+      placeholder: 'Textarea control',
+      ariaLabel: 'Widget Textarea',
+      dimensions: { width: '100%', height: 68 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Select', 'Form', () => UI.createSelect('rectangle', {
+      ariaLabel: 'Widget Select',
+      options: ['Alpha', 'Beta', 'Gamma'],
+      dimensions: { width: '100%', height: 42 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Checkbox', 'Form', () => UI.createCheckbox('rectangle', {
+      label: 'Checkbox option',
+      checked: true,
+      dimensions: { width: '100%', height: 42 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Radio', 'Form', () => UI.createRadio('rectangle', {
+      name: 'widget_radio',
+      direction: 'row',
+      options: [
+        { value: '1', label: 'One', checked: true },
+        { value: '2', label: 'Two' },
+      ],
+      dimensions: { width: '100%', height: 42 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    // Actions & Primitives (6)
+    addWidgetCard('Button', 'Primitive', () => UI.createButton('pill', {
+      content: 'Primary Button',
+      dimensions: { width: '100%', height: 42 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Text', 'Primitive', () => UI.createText('default', {
+      tag: 'p',
+      content: 'Text Primitive Paragraph',
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Link', 'Primitive', () => UI.createLink('default', {
+      content: 'Link Primitive',
+      href: '#sec-widgets',
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Image', 'Primitive', () => UI.createImage('default', {
+      src: imgDataUrl,
+      alt: 'Offline SVG image asset',
+      objectFit: 'cover',
+      dimensions: { width: '100%', height: 110 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('List', 'Primitive', () => UI.createList('default', {
+      items: ['First item', 'Second item', 'Third item'],
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Banner', 'Primitive', () => {
+      const b = UI.createBanner('success', {
+        size: 'compact',
+        theme: getTheme(),
+        closable: false,
+        content: 'Banner Primitive',
+        dimensions: { width: '100%' },
+        reference: false,
+      }, { autoAppend: false });
+      liveThemeBanners.push(b);
+      return b;
+    });
+
+    // Data, Overlays & Status (6)
+    addWidgetCard('Table', 'Data/Status', () => UI.createTable('rectangle', {
+      headers: ['Key', 'Value'],
+      data: [['Engine', 'Framework'], ['Status', 'Active']],
+      dimensions: { width: '100%' },
+      reference: false,
+    }, { autoAppend: false }));
+
+    {
+      const { stage } = makeCard(widgetsGrid, 'Dialog', 'Overlay', true, { 'data-widget-card': 'Dialog' });
+      const dlg = UI.createDialog('rectangle', {
+        modal: true,
+        ariaLabel: 'Widget 32 Dialog',
+        dimensions: { width: 300, height: 'auto' },
+        children: [
+          { component: 'text', tag: 'h3', content: 'Widget Dialog' },
+          { component: 'text', tag: 'p', content: 'Dialog widget instance.' },
+          { component: 'button', variant: 'pill', content: 'Close', events: { click: () => dlg.close('ok') } },
+        ],
+        reference: false,
+      }, { autoAppend: false });
+      dlg.getElement().setAttribute('data-widget', 'Dialog');
+      stage.appendChild(dlg.getElement());
+      createdRefs.push(dlg);
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'audit-btn';
+      openBtn.textContent = 'Preview Dialog';
+      openBtn.addEventListener('click', () => dlg.open(true));
+      stage.appendChild(openBtn);
+    }
+
+    addWidgetCard('Accordion', 'Overlay', () => UI.createAccordion('default', {
+      summary: 'Accordion Summary',
+      content: 'Accordion body content.',
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Progress', 'Status', () => UI.createProgress('default', {
+      value: 60,
+      max: 100,
+      dimensions: { width: '100%' },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Meter', 'Status', () => UI.createMeter('default', {
+      value: 0.75,
+      min: 0,
+      max: 1,
+      low: 0.3,
+      high: 0.7,
+      optimum: 0.9,
+      dimensions: { width: '100%' },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Loader', 'Status', () => UI.createLoader('spinner', {
+      size: 'md',
+      label: 'Loading',
+      reference: false,
+    }, { autoAppend: false }), false);
+
+    // Media (3)
+    addWidgetCard('Video', 'Media', () => UI.createVideo('default', {
+      controls: true,
+      poster: posterDataUrl,
+      dimensions: { width: '100%', height: 140 },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Audio', 'Media', () => UI.createAudio('default', {
+      src: silentWav,
+      controls: true,
+      dimensions: { width: '100%' },
+      reference: false,
+    }, { autoAppend: false }));
+
+    addWidgetCard('Canvas', 'Media', () => {
+      const c = UI.createCanvas('default', {
+        width: 240,
+        height: 110,
+        dimensions: { width: '100%', height: 110 },
+        reference: false,
+      }, { autoAppend: false });
+      requestAnimationFrame(() => {
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(10, 10, 220, 90);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Canvas 2D', 120, 55);
+        }
+      });
+      return c;
+    });
+
+    // =========================================================================
+    // SECTION 2 — ALL 16 SHAPES
+    // =========================================================================
+    const secShapes = makeSection('sec-shapes', '2. All 16 Shapes');
+    const shapesGrid = makeGrid(secShapes, 'compact');
+    const ALL_16_SHAPES = [
+      'circle', 'oval', 'pill', 'square', 'rectangle', 'triangle',
+      'pentagon', 'hexagon', 'octagon', 'star', 'pizza', 'paper',
+      'oil', '3dsquare', 'cloud', 'halfbox',
+    ];
+    const SQUARE_SHAPES = new Set(['circle', 'square', 'star', 'pizza', '3dsquare']);
+
+    for (const shapeName of ALL_16_SHAPES) {
+      const { stage } = makeCard(shapesGrid, shapeName, 'Shape', false);
+      const isSq = SQUARE_SHAPES.has(shapeName);
+      const c = UI.createCard(shapeName, {
+        content: shapeName,
+        dimensions: isSq ? { width: 150, height: 150 } : { width: 185, height: 110 },
+        interactive: false,
+        reference: false,
+      }, { autoAppend: false });
+      c.getElement().setAttribute('data-shape', shapeName);
+      mount(stage, c);
+    }
+
+    // =========================================================================
+    // SECTION 3 — ALL 10 STROKES
+    // =========================================================================
+    const secStrokes = makeSection('sec-strokes', '3. All 10 Strokes');
+    const strokesGrid = makeGrid(secStrokes, 'compact');
+    const ALL_10_STROKES = [
+      'solid', 'double', 'zigzag', 'circlezig', 'shape',
+      'brush', 'spaghetti', 'vapour', 'oil', 'gapfill',
+    ];
+
+    for (const strokeName of ALL_10_STROKES) {
+      const { stage } = makeCard(strokesGrid, strokeName, 'Stroke', false);
+      const strokeCfg = strokeName === 'shape'
+        ? { type: 'shape', shape: 'circle', widths: 3, gap: 6 }
+        : { type: strokeName, widths: 3 };
+      const c = UI.createCard('rectangle', {
+        content: `stroke: ${strokeName}`,
+        dimensions: { width: '100%', height: 78 },
+        stroke: strokeCfg,
+        interactive: false,
+        reference: false,
+      }, { autoAppend: false });
+      c.getElement().setAttribute('data-stroke', strokeName);
+      mount(stage, c);
+    }
+
+    // =========================================================================
+    // SECTION 4 — ALL 6 INTERACTION STATES
+    // =========================================================================
+    const secStates = makeSection('sec-states', '4. All 6 Interaction States');
+    const statesGrid = makeGrid(secStates, 'compact');
+
+    const hoverBtn = UI.createButton('pill', {
+      content: 'hover state',
+      dimensions: { width: '100%', height: 44 },
+      states: { hover: { fill: '#1d4ed8', stroke: { colors: '#93c5fd', widths: 2 } } },
+      reference: false,
+    }, { autoAppend: false });
+    hoverBtn.getElement().setAttribute('data-state', 'hover');
+    mount(makeCard(statesGrid, 'hover', 'State', true).stage, hoverBtn);
+
+    const activeBtn = UI.createButton('pill', {
+      content: 'active state',
+      dimensions: { width: '100%', height: 44 },
+      states: { active: { fill: '#1e3a8a', stroke: { colors: '#60a5fa', widths: 2 } } },
+      reference: false,
+    }, { autoAppend: false });
+    activeBtn.getElement().setAttribute('data-state', 'active');
+    mount(makeCard(statesGrid, 'active', 'State', true).stage, activeBtn);
+
+    const focusInput = UI.createInput('rectangle', {
+      value: 'focus state',
+      ariaLabel: 'Focus state input',
+      dimensions: { width: '100%', height: 44 },
+      states: { focus: { stroke: { colors: '#38bdf8', widths: 3 } } },
+      reference: false,
+    }, { autoAppend: false });
+    focusInput.getElement().setAttribute('data-state', 'focus');
+    mount(makeCard(statesGrid, 'focus', 'State', true).stage, focusInput);
+
+    const disabledBtn = UI.createButton('rectangle', {
+      content: 'disabled state',
+      disabled: true,
+      dimensions: { width: '100%', height: 44 },
+      states: { disabled: { fill: '#64748b' } },
+      reference: false,
+    }, { autoAppend: false });
+    disabledBtn.getElement().setAttribute('data-state', 'disabled');
+    mount(makeCard(statesGrid, 'disabled', 'State', true).stage, disabledBtn);
+
+    const invalidInput = UI.createInput('rectangle', {
+      value: 'invalid state',
+      ariaLabel: 'Invalid state input',
+      dimensions: { width: '100%', height: 44 },
+      states: { invalid: { stroke: { colors: '#ef4444', widths: 2.5 } } },
+      reference: false,
+    }, { autoAppend: false });
+    invalidInput.setInvalid(true);
+    invalidInput.getElement().setAttribute('data-state', 'invalid');
+    mount(makeCard(statesGrid, 'invalid', 'State', true).stage, invalidInput);
+
+    const selectedCard = UI.createCard('rectangle', {
+      content: 'selected state',
+      toggle: true,
+      pressed: true,
+      dimensions: { width: '100%', height: 56 },
+      states: { selected: { fill: '#312e81', stroke: { colors: '#818cf8', widths: 2 } } },
+      reference: false,
+    }, { autoAppend: false });
+    selectedCard.getElement().setAttribute('data-state', 'selected');
+    mount(makeCard(statesGrid, 'selected', 'State', true).stage, selectedCard);
+
+    // =========================================================================
+    // SECTION 5 — NEUTRAL SURFACES VS BLUE BUTTON
+    // =========================================================================
+    const secSurfaces = makeSection('sec-surfaces', '5. Neutral Surfaces vs Primary Blue Button (Omitted fill)');
+    const surfacesGrid = makeGrid(secSurfaces);
+
+    const { stage: surfControlsStage } = makeCard(surfacesGrid, 'Neutral Controls vs Blue Button', 'Omitted fill', true);
+    const surfButton = UI.createButton('pill', {
+      content: 'Primary Blue Button',
+      dimensions: { width: '100%', height: 44 },
+      reference: false,
+    }, { autoAppend: false });
+    surfButton.getElement().setAttribute('data-surface-widget', 'Button');
+    mount(surfControlsStage, surfButton);
+
+    const surfInput = UI.createInput('rectangle', {
+      value: 'Neutral Input Text',
+      ariaLabel: 'Neutral Surface Input',
+      dimensions: { width: '100%', height: 44 },
+      reference: false,
+    }, { autoAppend: false });
+    surfInput.getElement().setAttribute('data-surface-widget', 'Input');
+    mount(surfControlsStage, surfInput);
+
+    const surfTextarea = UI.createTextarea('rectangle', {
+      value: 'Neutral Textarea Text',
+      ariaLabel: 'Neutral Surface Textarea',
+      dimensions: { width: '100%', height: 68 },
+      reference: false,
+    }, { autoAppend: false });
+    surfTextarea.getElement().setAttribute('data-surface-widget', 'Textarea');
+    mount(surfControlsStage, surfTextarea);
+
+    const surfSelect = UI.createSelect('rectangle', {
+      ariaLabel: 'Neutral Surface Select',
+      options: ['Neutral Option 1', 'Neutral Option 2'],
+      dimensions: { width: '100%', height: 44 },
+      reference: false,
+    }, { autoAppend: false });
+    surfSelect.getElement().setAttribute('data-surface-widget', 'Select');
+    mount(surfControlsStage, surfSelect);
+
+    const surfCheckbox = UI.createCheckbox('rectangle', {
+      label: 'Neutral Checkbox',
+      checked: true,
+      dimensions: { width: '100%', height: 44 },
+      reference: false,
+    }, { autoAppend: false });
+    surfCheckbox.getElement().setAttribute('data-surface-widget', 'Checkbox');
+    mount(surfControlsStage, surfCheckbox);
+
+    const surfRadio = UI.createRadio('rectangle', {
+      name: 'surface_radio',
+      direction: 'row',
+      options: [
+        { value: 'a', label: 'Radio A', checked: true },
+        { value: 'b', label: 'Radio B' },
+      ],
+      dimensions: { width: '100%', height: 44 },
+      reference: false,
+    }, { autoAppend: false });
+    surfRadio.getElement().setAttribute('data-surface-widget', 'Radio');
+    mount(surfControlsStage, surfRadio);
+
+    const { stage: surfContainersStage } = makeCard(surfacesGrid, 'Neutral Card, Table & Dialog', 'Omitted fill', true);
+    const surfCard = UI.createCard('rectangle', {
+      content: 'Neutral Card Surface Text',
+      dimensions: { width: '100%', height: 'auto' },
+      interactive: false,
+      reference: false,
+    }, { autoAppend: false });
+    surfCard.getElement().setAttribute('data-surface-widget', 'Card');
+    mount(surfContainersStage, surfCard);
+
+    const surfTable = UI.createTable('rectangle', {
+      headers: ['Surface', 'Expected Fill'],
+      data: [['Card / Table / Inputs', 'Neutral light/dark']],
+      dimensions: { width: '100%' },
+      reference: false,
+    }, { autoAppend: false });
+    surfTable.getElement().setAttribute('data-surface-widget', 'Table');
+    mount(surfContainersStage, surfTable);
+
+    const surfDialog = UI.createDialog('rectangle', {
+      modal: true,
+      ariaLabel: 'Neutral Surface Dialog',
+      dimensions: { width: 320, height: 'auto' },
+      children: [
+        { component: 'text', tag: 'h3', content: 'Neutral Dialog Title' },
+        { component: 'text', tag: 'p', content: 'Neutral Dialog readable body copy.' },
+        {
+          component: 'button',
+          variant: 'pill',
+          content: 'Close Surface Dialog',
+          'data-testid': 'surface-dialog-close',
+          events: { click: () => surfDialog.close('ok') },
+        },
+      ],
+      reference: false,
+    });
+    surfDialog.getElement().setAttribute('data-surface-widget', 'Dialog');
+    createdRefs.push(surfDialog);
+
+    const openSurfDlgBtn = document.createElement('button');
+    openSurfDlgBtn.type = 'button';
+    openSurfDlgBtn.className = 'audit-btn';
+    openSurfDlgBtn.setAttribute('data-testid', 'surface-dialog-open');
+    openSurfDlgBtn.textContent = 'Open Neutral Surface Dialog';
+    openSurfDlgBtn.addEventListener('click', () => surfDialog.open(true));
+    surfContainersStage.appendChild(openSurfDlgBtn);
+
+    // =========================================================================
+    // SECTION 6 — SEMANTIC TEXT SCALE
+    // =========================================================================
+    const secText = makeSection('sec-text-scale', '6. Semantic Text Scale (h1–h6, p, span)');
+    const { stage: textScaleStage } = makeCard(secText, 'Full Semantic Text Hierarchy', 'Text', true);
+    for (const tag of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span']) {
+      const t = UI.createText('default', {
+        tag,
+        content: `Semantic <${tag}> sample heading / body copy`,
+        reference: false,
+      }, { autoAppend: false });
+      t.getElement().setAttribute('data-text-tag', tag);
+      mount(textScaleStage, t);
+    }
+
+    // =========================================================================
+    // SECTION 7 — LOADER VARIANTS
+    // =========================================================================
+    const secLoaders = makeSection('sec-loaders', '7. Loader Variants (spinner, dots, bar × sm, md, lg)');
+    const loaderGrid = makeGrid(secLoaders);
+    for (const variant of ['spinner', 'dots', 'bar']) {
+      const { stage } = makeCard(loaderGrid, `Loader: ${variant}`, variant, true);
+      for (const sz of ['sm', 'md', 'lg']) {
+        const l = UI.createLoader(variant, {
+          size: sz,
+          indeterminate: true,
+          label: `${variant} ${sz}`,
+          dimensions: variant === 'bar' ? { width: '100%' } : undefined,
+          reference: false,
+        }, { autoAppend: false });
+        l.getElement().setAttribute('data-loader-variant', variant);
+        l.getElement().setAttribute('data-loader-size', sz);
+        mount(stage, l);
+      }
+    }
+
+    // =========================================================================
+    // SECTION 8 — BANNER SIZES
+    // =========================================================================
+    const secBanners = makeSection('sec-banners', '8. Banner Sizes (fixed, compact, auto)');
+    const bannerGrid = makeGrid(secBanners, 'wide');
+    const bannerSpecs = [
+      { size: 'fixed', variant: 'success', text: 'Fixed height banner (default 175px).' },
+      { size: 'compact', variant: 'pending', text: 'Compact height banner (112px).' },
+      {
+        size: 'auto',
+        variant: 'failure',
+        text: 'Auto height banner with a long wrapping message verifying that every single line of explanatory content expands vertically inside the banner container with zero vertical clipping and zero horizontal page overflow even on 390px mobile screens.',
+      },
+    ];
+    for (const spec of bannerSpecs) {
+      const { stage } = makeCard(bannerGrid, `Banner size="${spec.size}"`, spec.variant, true);
+      const b = UI.createBanner(spec.variant, {
+        size: spec.size,
+        theme: getTheme(),
+        closable: false,
+        content: spec.text,
+        dimensions: { width: '100%' },
+        reference: false,
+      }, { autoAppend: false });
+      b.getElement().setAttribute('data-banner-size', spec.size);
+      liveThemeBanners.push(b);
+      mount(stage, b);
+    }
+
+    // =========================================================================
+    // SECTION 9 — TABLE MOBILE SCROLL
+    // =========================================================================
+    const secTable = makeSection('sec-table-scroll', '9. Wide Table Mobile Horizontal Scroll');
+    const { stage: tableScrollStage } = makeCard(secTable, '6-Column Table inside .fw-table__content', 'Table Scroll', true);
+    const wideTableWrap = document.createElement('div');
+    wideTableWrap.className = 'audit-narrow-wrap';
+    const wideTable = UI.createTable('rectangle', {
+      striped: true,
+      hoverable: true,
+      dimensions: { width: '100%' },
+      colWidths: [140, 180, 140, 150, 140, 140],
+      columns: [
+        { key: 'id', header: 'ID', fallback: '-' },
+        { key: 'name', header: 'Member Name', fallback: 'Unnamed' },
+        { key: 'email', header: 'Email Address', fallback: 'N/A' },
+        { key: 'department', header: 'Department', fallback: 'General' },
+        { key: 'role', header: 'Access Role', fallback: 'Viewer' },
+        { key: 'status', header: 'Account Status', fallback: 'Pending' },
+      ],
+      data: [
+        { id: 'USR-001', name: 'Ada Lovelace', email: 'ada@analytical.io', department: 'Core Math', role: 'Admin', status: 'Active' },
+        { id: 'USR-002', name: 'Grace Hopper', email: 'grace@compiler.dev', department: 'Compilers', role: 'Maintainer', status: 'Active' },
+        { id: 'USR-003', name: 'Alan Turing', email: null, department: 'Crypto', role: undefined, status: null },
+      ],
+      reference: false,
+    }, { autoAppend: false });
+    wideTable.getElement().setAttribute('data-testid', 'mobile-scroll-table');
+    wideTableWrap.appendChild(wideTable.getElement());
+    createdRefs.push(wideTable);
+    tableScrollStage.appendChild(wideTableWrap);
+
+    // =========================================================================
+    // SECTION 10 — INTERACTIVE FLOW SANDBOX
+    // =========================================================================
+    const secSandbox = makeSection('sec-sandbox', '10. Interactive Flow Sandbox');
+    const sandboxGrid = makeGrid(secSandbox, 'wide');
+
+    // 10A: Dynamic A/B/C with preserved Input
+    {
+      const { stage } = makeCard(sandboxGrid, 'Dynamic A / B / C Input Preservation', 'Dynamic', true);
+      const btnRow = document.createElement('div');
+      btnRow.className = 'audit-row';
+      const dynStatus = document.createElement('div');
+      dynStatus.className = 'audit-output';
+      dynStatus.setAttribute('data-testid', 'sandbox-dyn-status');
+
+      const viewAInput = UI.createInput('rectangle', {
+        name: 'sandbox_preserved',
+        placeholder: 'Type in View A…',
+        ariaLabel: 'Sandbox Dynamic Input',
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-dyn-input',
+        reference: false,
+      }, { autoAppend: false });
+
+      const dyn = UI.createDynamic('default', {
+        defaultView: 'A',
+        transition: { preset: 'fade', durationMs: 120 },
+        dimensions: { width: '100%' },
+        views: {
+          A: UI.createColumn('default', {
+            gap: 8,
+            dimensions: { width: '100%' },
+            children: [
+              { component: 'text', tag: 'p', content: 'View A (active input preserved across switches)' },
+              viewAInput,
+            ],
+          }, { autoAppend: false }),
+          B: { component: 'card', variant: 'rectangle', content: 'View B Content', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+          C: { component: 'card', variant: 'rectangle', content: 'View C Content', dimensions: { width: '100%', height: 'auto' }, interactive: false },
+        },
+        onViewChange: (v) => {
+          dynStatus.textContent = `Active View: ${v}`;
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      for (const k of ['A', 'B', 'C']) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'audit-btn';
+        b.setAttribute('data-testid', `sandbox-dyn-btn-${k.toLowerCase()}`);
+        b.textContent = `View ${k}`;
+        b.addEventListener('click', () => dyn.switchView(k));
+        btnRow.appendChild(b);
+      }
+      dynStatus.textContent = `Active View: ${dyn.getCurrentView()}`;
+      stage.appendChild(btnRow);
+      mount(stage, dyn);
+      stage.appendChild(dynStatus);
+    }
+
+    // 10B: Row <-> Column toggle
+    {
+      const { stage } = makeCard(sandboxGrid, 'Row <-> Column Live Toggle', 'Flex', true);
+      let dir = 'row';
+      const flexContainer = UI.createRow('default', {
+        gap: 8,
+        padding: 8,
+        dimensions: { width: '100%' },
+        'data-testid': 'sandbox-flex-container',
+        children: [
+          { component: 'card', variant: 'rectangle', content: 'Flex 1', dimensions: { width: 'auto', height: 'auto' }, interactive: false },
+          { component: 'card', variant: 'rectangle', content: 'Flex 2', dimensions: { width: 'auto', height: 'auto' }, interactive: false },
+        ],
+        reference: false,
+      }, { autoAppend: false });
+
+      const dirStatus = document.createElement('div');
+      dirStatus.className = 'audit-output';
+      dirStatus.setAttribute('data-testid', 'sandbox-dir-status');
+      dirStatus.textContent = `Direction: ${dir}`;
+
+      const dirBtn = document.createElement('button');
+      dirBtn.type = 'button';
+      dirBtn.className = 'audit-btn';
+      dirBtn.setAttribute('data-testid', 'sandbox-dir-toggle');
+      dirBtn.textContent = 'Toggle Row / Column';
+      dirBtn.addEventListener('click', () => {
+        dir = dir === 'row' ? 'column' : 'row';
+        flexContainer.setDirection(dir);
+        dirStatus.textContent = `Direction: ${dir}`;
+      });
+
+      stage.appendChild(dirBtn);
+      mount(stage, flexContainer);
+      stage.appendChild(dirStatus);
+    }
+
+    // 10C: Dialog open / Escape / Close button
+    {
+      const { stage } = makeCard(sandboxGrid, 'Dialog Modal (Open, Escape, Close)', 'Dialog', true);
+      const dlgStatus = document.createElement('div');
+      dlgStatus.className = 'audit-output';
+      dlgStatus.setAttribute('data-testid', 'sandbox-dlg-status');
+      dlgStatus.textContent = 'closed';
+
+      const sandboxDialog = UI.createDialog('rectangle', {
+        modal: true,
+        ariaLabel: 'Sandbox Modal Dialog',
+        dimensions: { width: 320, height: 'auto' },
+        'data-testid': 'sandbox-dialog',
+        events: {
+          close: () => {
+            dlgStatus.textContent = `closed (${sandboxDialog.getReturnValue() || 'escape'})`;
+          },
+        },
+        children: [
+          { component: 'text', tag: 'h3', content: 'Sandbox Dialog' },
+          { component: 'text', tag: 'p', content: 'Press Escape or click Close.' },
+          {
+            component: 'button',
+            variant: 'pill',
+            content: 'Close Modal',
+            'data-testid': 'sandbox-dlg-close',
+            events: {
+              click: () => sandboxDialog.close('button'),
+            },
+          },
+        ],
+        reference: false,
+      });
+      createdRefs.push(sandboxDialog);
+
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'audit-btn';
+      openBtn.setAttribute('data-testid', 'sandbox-dlg-open');
+      openBtn.textContent = 'Open Modal Dialog';
+      openBtn.addEventListener('click', () => {
+        sandboxDialog.open(true);
+        dlgStatus.textContent = 'open';
+      });
+      stage.append(openBtn, dlgStatus);
+    }
+
+    // 10D: Card append / clear
+    {
+      const { stage } = makeCard(sandboxGrid, 'Card append() & clear()', 'Card', true);
+      const sbCard = UI.createCard('rectangle', {
+        dimensions: { width: '100%', height: 'auto' },
+        interactive: false,
+        'data-testid': 'sandbox-card',
+        children: [
+          { component: 'text', tag: 'p', content: 'Initial Card Child' },
+        ],
+        reference: false,
+      }, { autoAppend: false });
+
+      const cardBtns = document.createElement('div');
+      cardBtns.className = 'audit-row';
+      let n = 0;
+      const appBtn = document.createElement('button');
+      appBtn.type = 'button';
+      appBtn.className = 'audit-btn';
+      appBtn.setAttribute('data-testid', 'sandbox-card-append');
+      appBtn.textContent = 'Append Child';
+      appBtn.addEventListener('click', () => {
+        n += 1;
+        sbCard.append({ component: 'text', tag: 'p', content: `Appended #${n}` });
+      });
+
+      const clrBtn = document.createElement('button');
+      clrBtn.type = 'button';
+      clrBtn.className = 'audit-btn';
+      clrBtn.setAttribute('data-testid', 'sandbox-card-clear');
+      clrBtn.textContent = 'Clear Children';
+      clrBtn.addEventListener('click', () => {
+        sbCard.clear();
+      });
+
+      cardBtns.append(appBtn, clrBtn);
+      mount(stage, sbCard);
+      stage.appendChild(cardBtns);
+    }
+
+    // 10E: Form with required field, invalid, keydown, change, submit counters
+    {
+      const { stage } = makeCard(sandboxGrid, 'Form Events (invalid, keydown, change, submit)', 'Form', true);
+      const counts = { invalid: 0, keydown: 0, change: 0, submit: 0 };
+
+      const counterGrid = document.createElement('div');
+      counterGrid.className = 'audit-counter-grid';
+      const counterEls = {};
+      for (const k of ['invalid', 'keydown', 'change', 'submit']) {
+        const box = document.createElement('div');
+        box.className = 'audit-counter';
+        const lbl = document.createElement('span');
+        lbl.textContent = k;
+        const val = document.createElement('strong');
+        val.setAttribute('data-testid', `count-${k}`);
+        val.textContent = '0';
+        box.append(lbl, val);
+        counterGrid.appendChild(box);
+        counterEls[k] = val;
+      }
+
+      const bump = (k) => {
+        counts[k] += 1;
+        counterEls[k].textContent = String(counts[k]);
+      };
+
+      const sbForm = UI.createForm('default', {
+        name: 'sandbox_form',
+        preventDefault: true,
+        'data-testid': 'sandbox-form',
+        css: { display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' },
+        events: {
+          invalid: () => bump('invalid'),
+          change: () => bump('change'),
+          submit: () => bump('submit'),
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      const reqInput = UI.createInput('rectangle', {
+        name: 'requiredField',
+        required: true,
+        placeholder: 'Required field…',
+        ariaLabel: 'Required field',
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-form-input',
+        actions: {
+          keydown: () => bump('keydown'),
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      const submitBtn = UI.createButton('pill', {
+        type: 'submit',
+        content: 'Submit Sandbox Form',
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-form-submit',
+        reference: false,
+      }, { autoAppend: false });
+
+      sbForm.append(reqInput);
+      sbForm.append(submitBtn);
+      createdRefs.push(reqInput, submitBtn);
+
+      mount(stage, sbForm);
+      stage.appendChild(counterGrid);
+    }
+
+    // 10F: Accordion, Checkbox, Radio, Select interactive controls
+    {
+      const { stage } = makeCard(sandboxGrid, 'Accordion, Checkbox, Radio & Select', 'Interactive', true);
+      const readout = document.createElement('div');
+      readout.className = 'audit-output';
+      readout.setAttribute('data-testid', 'sandbox-controls-readout');
+
+      const sbAcc = UI.createAccordion('default', {
+        summary: 'Sandbox Accordion',
+        content: 'Expanded sandbox details.',
+        'data-testid': 'sandbox-accordion',
+        reference: false,
+      }, { autoAppend: false });
+
+      let cbVal = false;
+      let radioVal = 'r1';
+      let selVal = 'opt1';
+      const syncReadout = () => {
+        readout.textContent = `checkbox=${cbVal} | radio=${radioVal} | select=${selVal}`;
+      };
+
+      const sbCb = UI.createCheckbox('rectangle', {
+        label: 'Sandbox Checkbox',
+        checked: false,
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-checkbox',
+        events: {
+          change: (e) => {
+            cbVal = Boolean(e?.target?.checked);
+            syncReadout();
+          },
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      const sbRadio = UI.createRadio('rectangle', {
+        name: 'sandbox_radio',
+        direction: 'row',
+        options: [
+          { value: 'r1', label: 'Choice 1', checked: true },
+          { value: 'r2', label: 'Choice 2' },
+        ],
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-radio',
+        events: {
+          change: (e) => {
+            radioVal = e?.target?.value ?? radioVal;
+            syncReadout();
+          },
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      const sbSelect = UI.createSelect('rectangle', {
+        ariaLabel: 'Sandbox Select',
+        options: [
+          { value: 'opt1', label: 'Option 1' },
+          { value: 'opt2', label: 'Option 2' },
+        ],
+        value: 'opt1',
+        dimensions: { width: '100%', height: 42 },
+        'data-testid': 'sandbox-select',
+        events: {
+          change: (e) => {
+            selVal = e?.target?.value ?? selVal;
+            syncReadout();
+          },
+        },
+        reference: false,
+      }, { autoAppend: false });
+
+      syncReadout();
+      mount(stage, sbAcc);
+      mount(stage, sbCb);
+      mount(stage, sbRadio);
+      mount(stage, sbSelect);
+      stage.appendChild(readout);
+    }
+
+    // Status + metrics hook
+    const statusEl = document.getElementById('audit-status');
+    function refreshStatus() {
+      if (!statusEl) return;
+      const scrollW = document.documentElement.scrollWidth;
+      const innerW = window.innerWidth;
+      const errs = window.__auditErrors.length;
+      statusEl.textContent = `Theme: ${getTheme()} | Viewport: ${innerW}px | scrollWidth: ${scrollW}px | Errors: ${errs}`;
+    }
+    setTimeout(refreshStatus, 250);
+    window.addEventListener('resize', refreshStatus);
+  </script>
+</body>
+</html>

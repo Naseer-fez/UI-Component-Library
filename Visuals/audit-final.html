@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Group 5 Final Audit: Overlay, Media, Status &amp; Landmarks</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --audit-bg: #f8fafc;
+      --audit-surface: #ffffff;
+      --audit-border: #cbd5e1;
+      --audit-text: #0f172a;
+      --audit-muted: #475569;
+      --audit-accent: #2563eb;
+      --audit-badge-bg: #eff6ff;
+      --audit-badge-fg: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --audit-bg: #0f172a;
+      --audit-surface: #1e293b;
+      --audit-border: #334155;
+      --audit-text: #f8fafc;
+      --audit-muted: #94a3b8;
+      --audit-accent: #38bdf8;
+      --audit-badge-bg: #0c4a6e;
+      --audit-badge-fg: #bae6fd;
+    }
+
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      background-color: var(--audit-bg);
+      color: var(--audit-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: clamp(10px, 2.5vw, 24px);
+    }
+
+    .audit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .audit-header__title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .audit-header__subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--audit-muted);
+    }
+
+    .audit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .audit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      color: var(--audit-text);
+      cursor: pointer;
+    }
+
+    .audit-btn:hover {
+      border-color: var(--audit-accent);
+    }
+
+    .audit-btn--active {
+      border-color: var(--audit-accent);
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+    }
+
+    .audit-batch {
+      margin-bottom: 28px;
+      min-width: 0;
+    }
+
+    .audit-batch__heading {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .audit-subhead {
+      margin: 18px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .audit-card {
+      background: var(--audit-surface);
+      border: 1px solid var(--audit-border);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-card__label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--audit-muted);
+    }
+
+    .audit-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--audit-badge-bg);
+      color: var(--audit-badge-fg);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .audit-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .audit-stage--col {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .audit-tight {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px;
+      border: 1px dashed var(--audit-border);
+      border-radius: 8px;
+      min-width: 0;
+    }
+
+    .audit-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .audit-nav-links a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .audit-nav-links a:hover {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .audit-nav-links a:focus-visible {
+      outline: 2px solid var(--audit-accent);
+      outline-offset: 2px;
+    }
+
+    .audit-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .audit-section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .audit-header-bar,
+    .audit-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .audit-output {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--audit-border);
+      background: var(--audit-bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 100%;
+    }
+  </style>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawTheme = (params.get('theme') || 'light').toLowerCase();
+      const theme = rawTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (document.body) {
+        document.body.classList.toggle('dark', theme === 'dark');
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.classList.toggle('dark', theme === 'dark');
+        }, { once: true });
+      }
+      window.__auditErrors = [];
+      window.addEventListener('error', (e) => {
+        window.__auditErrors.push({ type: 'error', message: e.message || String(e) });
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        window.__auditErrors.push({ type: 'rejection', message: String(e.reason || e) });
+      });
+      const origErr = console.error.bind(console);
+      console.error = (...args) => {
+        window.__auditErrors.push({ type: 'console.error', message: args.map(String).join(' ') });
+        origErr(...args);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <header class="audit-header">
+    <div>
+      <h1 class="audit-header__title">Group 5 Final Audit — Overlay, Media, Status &amp; Landmarks</h1>
+      <p class="audit-header__subtitle" id="audit-status">Initializing…</p>
+    </div>
+    <nav class="audit-controls" aria-label="Audit controls">
+      <a class="audit-btn" data-batch-link="all" href="?batch=all">All</a>
+      <a class="audit-btn" data-batch-link="A" href="?batch=A">A: Overlay</a>
+      <a class="audit-btn" data-batch-link="B" href="?batch=B">B: Media</a>
+      <a class="audit-btn" data-batch-link="C" href="?batch=C">C: Status</a>
+      <a class="audit-btn" data-batch-link="D" href="?batch=D">D: Landmarks</a>
+      <button type="button" class="audit-btn" id="theme-toggle-btn">Toggle Theme</button>
+    </nav>
+  </header>
+
+  <div id="audit-root"></div>
+
+  <!-- Adoption fixtures (hidden unless batch A is active) -->
+  <dialog id="adopted-raw-dialog">
+    <h3 style="margin:0 0 6px;">Adopted Native &lt;dialog&gt;</h3>
+    <p style="margin:0 0 12px;">Enhanced in-place via UI.createDialog({ element: '#adopted-raw-dialog' }).</p>
+    <button type="button" class="audit-btn" id="adopted-dialog-close">Close Adopted</button>
+  </dialog>
+
+  <details id="adopted-raw-details" style="display:none;">
+    <summary>Adopted Native &lt;details&gt; Summary</summary>
+    <div class="fw-accordion__body">
+      <p style="margin:0;">Body content kept intact when adopted by UI.createAccordion.</p>
+    </div>
+  </details>
+
+  <script type="module">
+    import { UI } from '../UI.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const activeBatch = (params.get('batch') || 'all').toUpperCase();
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    const palette = isDark
+      ? {
+          surface: '#1e293b',
+          surfaceAlt: '#0f172a',
+          stroke: '#38bdf8',
+          strokeMuted: '#64748b',
+          strokeAccent: '#a78bfa',
+          strokeGreen: '#34d399',
+          text: '#f8fafc',
+          muted: '#94a3b8',
+        }
+      : {
+          surface: '#ffffff',
+          surfaceAlt: '#f1f5f9',
+          stroke: '#2563eb',
+          strokeMuted: '#64748b',
+          strokeAccent: '#7c3aed',
+          strokeGreen: '#059669',
+          text: '#0f172a',
+          muted: '#475569',
+        };
+
+    // Highlight active batch link & preserve theme param
+    for (const link of document.querySelectorAll('[data-batch-link]')) {
+      const target = link.getAttribute('data-batch-link');
+      const url = new URL(window.location.href);
+      url.searchParams.set('batch', target);
+      url.searchParams.set('theme', isDark ? 'dark' : 'light');
+      link.href = url.search;
+      if (target.toUpperCase() === activeBatch) {
+        link.classList.add('audit-btn--active');
+      }
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('theme', isDark ? 'light' : 'dark');
+      window.location.href = url.toString();
+    });
+
+    const root = document.getElementById('audit-root');
+    const createdRefs = [];
+
+    function makeSection(id, title) {
+      const section = document.createElement('section');
+      section.className = 'audit-batch';
+      section.id = id;
+      const h2 = document.createElement('h2');
+      h2.className = 'audit-batch__heading';
+      h2.textContent = title;
+      section.appendChild(h2);
+      root.appendChild(section);
+      return section;
+    }
+
+    function makeSubhead(parent, text) {
+      const h3 = document.createElement('h3');
+      h3.className = 'audit-subhead';
+      h3.textContent = text;
+      parent.appendChild(h3);
+      return h3;
+    }
+
+    function makeGrid(parent) {
+      const grid = document.createElement('div');
+      grid.className = 'audit-grid';
+      parent.appendChild(grid);
+      return grid;
+    }
+
+    function makeCard(parent, title, badgeText = '', col = false) {
+      const card = document.createElement('div');
+      card.className = 'audit-card';
+      const label = document.createElement('div');
+      label.className = 'audit-card__label';
+      const span = document.createElement('span');
+      span.textContent = title;
+      label.appendChild(span);
+      if (badgeText) {
+        const badge = document.createElement('span');
+        badge.className = 'audit-badge';
+        badge.textContent = badgeText;
+        label.appendChild(badge);
+      }
+      card.appendChild(label);
+      const stage = document.createElement('div');
+      stage.className = col ? 'audit-stage audit-stage--col' : 'audit-stage';
+      card.appendChild(stage);
+      parent.appendChild(card);
+      return { card, stage };
+    }
+
+    function makeSvgPoster(title, bg1, bg2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient></defs>
+        <rect width="640" height="360" fill="url(#g)"/>
+        <circle cx="320" cy="160" r="44" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="3"/>
+        <polygon points="308,140 308,180 344,160" fill="#fff"/>
+        <text x="320" y="250" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#ffffff">${title}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    // Minimal valid 0.5s silent PCM WAV data URL so <audio> renders full active controls offline
+    function makeSilentWavDataUrl() {
+      const sampleRate = 8000;
+      const numSamples = 4000;
+      const dataSize = numSamples;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
+      const bytes = new Uint8Array(buffer);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return `data:audio/wav;base64,${btoa(bin)}`;
+    }
+
+    const silentAudioUrl = makeSilentWavDataUrl();
+
+    // =========================================================================
+    // BATCH A — OVERLAY (Dialog & Accordion)
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === 'A') {
+      const sec = makeSection('batch-A', 'Batch A — Overlay (Dialog & Accordion)');
+      makeSubhead(sec, 'Dialog: Raw vs Shaped (Modal, Non-modal, Scrolling, Adopted)');
+      const dGrid = makeGrid(sec);
+
+      const { stage: dlgStage, card: dlgCard } = makeCard(dGrid, 'Dialog Triggers & State', 'Dialog');
+      const dlgLog = document.createElement('div');
+      dlgLog.className = 'audit-output';
+      dlgLog.id = 'dialog-log';
+      dlgLog.textContent = 'Dialog status: ready';
+
+      // Raw Modal Dialog
+      const rawModalDlg = UI.createDialog('default', {
+        id: 'raw-modal-dialog',
+        modal: true,
+        ariaLabel: 'Raw modal dialog',
+        reference: false,
+      });
+      createdRefs.push(rawModalDlg);
+      rawModalDlg.getElement().innerHTML = `
+        <div class="fw-dialog__content">
+          <h3 style="margin:0 0 8px;">Raw Modal Dialog</h3>
+          <p style="margin:0 0 12px;">Backdrop check, Escape dismissal, and theme contrast in ${isDark ? 'DARK' : 'LIGHT'} mode.</p>
+          <button type="button" class="audit-btn" data-close>Close Modal</button>
+        </div>
+      `;
+      rawModalDlg.getElement().querySelector('[data-close]').addEventListener('click', () => {
+        rawModalDlg.close('raw-ok');
+        dlgLog.textContent = `Closed raw modal (returnValue=${rawModalDlg.getReturnValue()})`;
+      });
+
+      // Raw Non-modal Dialog
+      const rawNonModalDlg = UI.createDialog('default', {
+        id: 'raw-nonmodal-dialog',
+        modal: false,
+        ariaLabel: 'Raw non-modal dialog',
+        reference: false,
+      });
+      createdRefs.push(rawNonModalDlg);
+      rawNonModalDlg.getElement().innerHTML = `
+        <div class="fw-dialog__content">
+          <h3 style="margin:0 0 8px;">Non-modal Dialog</h3>
+          <p style="margin:0 0 10px;">Page remains interactive behind this dialog.</p>
+          <button type="button" class="audit-btn" data-close>Dismiss</button>
+        </div>
+      `;
+      rawNonModalDlg.getElement().querySelector('[data-close]').addEventListener('click', () => {
+        rawNonModalDlg.close('nonmodal-close');
+        dlgLog.textContent = 'Closed non-modal dialog';
+      });
+
+      // Shaped Dialog (hexagon) with long scrolling body
+      const shapedScrollDlg = UI.createDialog('hexagon', {
+        id: 'shaped-scroll-dialog',
+        modal: true,
+        dimensions: { width: 420, height: 320 },
+        fill: palette.surface,
+        stroke: { colors: palette.strokeAccent, widths: 2 },
+        shadow: '0 14px 30px rgba(15,23,42,0.3)',
+        reference: false,
+      });
+      createdRefs.push(shapedScrollDlg);
+      const longParagraphs = Array.from({ length: 12 }, (_, i) =>
+        `<p style="margin:0 0 8px;">Paragraph ${i + 1}: Scrollable body inside a shaped hexagon dialog verifying containment, safe padding, and viewport fit on 375x800 phone.</p>`
+      ).join('');
+      shapedScrollDlg.getElement().querySelector('.fw-dialog__content').innerHTML = `
+        <h3 style="margin:0 0 8px;">Shaped Hexagon Dialog (Scroll)</h3>
+        <div style="margin-bottom:10px;">${longParagraphs}</div>
+        <button type="button" class="audit-btn" data-close>Close Shaped</button>
+      `;
+      shapedScrollDlg.getElement().querySelector('[data-close]').addEventListener('click', () => {
+        shapedScrollDlg.close('shaped-ok');
+        dlgLog.textContent = 'Closed shaped hexagon dialog';
+      });
+
+      // Adopted Dialog
+      const adoptedEl = document.getElementById('adopted-raw-dialog');
+      const adoptedDlg = UI.createDialog('rectangle', {
+        element: adoptedEl,
+        fill: palette.surface,
+        stroke: { colors: palette.strokeGreen, widths: 2 },
+        dimensions: { width: 340, height: 180 },
+        reference: false,
+      });
+      createdRefs.push(adoptedDlg);
+      document.getElementById('adopted-dialog-close').addEventListener('click', () => {
+        adoptedDlg.close('adopted-ok');
+        dlgLog.textContent = 'Closed adopted dialog';
+      });
+
+      // Trigger buttons
+      const triggers = [
+        { id: 'btn-open-raw-modal', label: 'Open Raw Modal', fn: () => { rawModalDlg.open(true); dlgLog.textContent = 'Opened raw modal'; } },
+        { id: 'btn-open-nonmodal', label: 'Open Non-modal', fn: () => { rawNonModalDlg.open(false); dlgLog.textContent = 'Opened non-modal'; } },
+        { id: 'btn-open-shaped-hex', label: 'Open Shaped Hex (Scroll)', fn: () => { shapedScrollDlg.open(true); dlgLog.textContent = 'Opened shaped hexagon dialog'; } },
+        { id: 'btn-open-adopted', label: 'Open Adopted Dialog', fn: () => { adoptedDlg.open(true); dlgLog.textContent = 'Opened adopted dialog'; } },
+      ];
+      for (const t of triggers) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.id = t.id;
+        b.className = 'audit-btn';
+        b.textContent = t.label;
+        b.addEventListener('click', t.fn);
+        dlgStage.appendChild(b);
+      }
+      dlgCard.appendChild(dlgLog);
+
+      makeSubhead(sec, 'Accordion: Raw vs Shaped (Closed, Open, Long Content, Nested Controls, Disabled, Adopted)');
+      const aGrid = makeGrid(sec);
+
+      const { stage: rawAccStage } = makeCard(aGrid, 'Raw Accordion (Closed & Open)', 'Raw', true);
+      const rawAccClosed = UI.createAccordion('default', {
+        summary: 'Raw Closed FAQ Item',
+        content: 'This answer expands cleanly when clicked or activated with Enter/Space.',
+        reference: false,
+      });
+      const rawAccOpen = UI.createAccordion('default', {
+        summary: 'Raw Open FAQ with Long Summary That Wraps Gracefully on Narrow 375px Viewports',
+        content: 'Open body with longer explanatory text to verify wrapping, padding, and dark-mode contrast.',
+        open: true,
+        reference: false,
+      });
+      const rawAccDisabled = UI.createAccordion('default', {
+        summary: 'Raw Disabled Accordion',
+        content: 'Should not open when clicked.',
+        disabled: true,
+        reference: false,
+      });
+      rawAccStage.append(rawAccClosed.getElement(), rawAccOpen.getElement(), rawAccDisabled.getElement());
+      createdRefs.push(rawAccClosed, rawAccOpen, rawAccDisabled);
+
+      const { stage: shapedAccStage } = makeCard(aGrid, 'Shaped Accordions (rect, pill, hexagon)', 'Shaped', true);
+      const accRect = UI.createAccordion('rectangle', {
+        summary: 'Rectangle Accordion (Open + Nested Control)',
+        open: true,
+        fill: palette.surface,
+        stroke: { colors: palette.stroke, widths: 2 },
+        behaviour: { hoverPull: true },
+        reference: false,
+      });
+      const nestedBtn = document.createElement('button');
+      nestedBtn.type = 'button';
+      nestedBtn.className = 'audit-btn';
+      nestedBtn.textContent = 'Nested Action';
+      nestedBtn.id = 'acc-nested-btn';
+      nestedBtn.addEventListener('click', () => { nestedBtn.textContent = 'Nested Clicked!'; });
+      const nestedWrap = document.createElement('div');
+      nestedWrap.style.display = 'flex';
+      nestedWrap.style.flexDirection = 'column';
+      nestedWrap.style.gap = '8px';
+      const nestedP = document.createElement('p');
+      nestedP.style.margin = '0';
+      nestedP.textContent = 'Nested button below must stay clickable without SVG occlusion.';
+      nestedWrap.append(nestedP, nestedBtn);
+      accRect.getDetailsElement().querySelector('.fw-accordion__body').appendChild(nestedWrap);
+
+      const accPill = UI.createAccordion('pill', {
+        summary: 'Pill Shaped Accordion (Toggle me)',
+        content: 'Expanded body text inside a pill accordion verifying safe padding & ResizeObserver stability.',
+        fill: palette.surface,
+        stroke: { colors: palette.strokeGreen, widths: 2 },
+        behaviour: { hoverPull: true },
+        reference: false,
+      });
+
+      const accHex = UI.createAccordion('hexagon', {
+        summary: 'Hexagon Accordion (Long Body)',
+        content: 'Expanded hexagon content: checking that summary arrow, text, and expanded body stay cleanly inside getSafePadding(w, h) with no clipping or horizontal overflow on phone widths.',
+        open: true,
+        fill: palette.surface,
+        stroke: { colors: palette.strokeAccent, widths: 2 },
+        behaviour: { hoverPull: false },
+        reference: false,
+      });
+
+      shapedAccStage.append(accRect.getElement(), accPill.getElement(), accHex.getElement());
+      createdRefs.push(accRect, accPill, accHex);
+
+      const { stage: adoptedAccStage } = makeCard(aGrid, 'Adopted <details> Accordion', 'Adopted', true);
+      const adoptedDetailsEl = document.getElementById('adopted-raw-details');
+      adoptedDetailsEl.style.display = '';
+      adoptedAccStage.appendChild(adoptedDetailsEl);
+      const adoptedAcc = UI.createAccordion('default', {
+        element: adoptedDetailsEl,
+        open: true,
+        reference: false,
+      });
+      createdRefs.push(adoptedAcc);
+    }
+
+    // =========================================================================
+    // BATCH B — MEDIA (Video, Audio, Canvas)
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === 'B') {
+      const sec = makeSection('batch-B', 'Batch B — Media (Video, Audio, Canvas)');
+
+      makeSubhead(sec, 'Video: Raw vs Shaped (rectangle, pill, hexagon)');
+      const vGrid = makeGrid(sec);
+
+      const { stage: vRawStage } = makeCard(vGrid, 'Raw Video (poster + controls)', 'Raw');
+      const vRaw = UI.createVideo('default', {
+        controls: true,
+        poster: makeSvgPoster('Raw Video Poster', '#1e40af', '#0ea5e9'),
+        dimensions: { width: '100%', height: 180 },
+        reference: false,
+      });
+      vRawStage.appendChild(vRaw.getElement());
+      createdRefs.push(vRaw);
+
+      for (const shape of ['rectangle', 'pill', 'hexagon']) {
+        const { stage } = makeCard(vGrid, `ShapedVideo (${shape})`, shape);
+        const v = UI.createVideo(shape, {
+          controls: true,
+          poster: makeSvgPoster(`Video: ${shape}`, '#312e81', '#0284c7'),
+          dimensions: { width: 320, height: 190 },
+          fill: palette.surfaceAlt,
+          stroke: { colors: shape === 'hexagon' ? palette.strokeAccent : palette.stroke, widths: 2 },
+          reference: false,
+        });
+        stage.appendChild(v.getElement());
+        createdRefs.push(v);
+      }
+
+      makeSubhead(sec, 'Audio: Raw vs Shaped (rectangle, pill, hexagon)');
+      const auGrid = makeGrid(sec);
+
+      const { stage: auRawStage } = makeCard(auGrid, 'Raw Audio (controls)', 'Raw');
+      const auRaw = UI.createAudio('default', {
+        src: silentAudioUrl,
+        controls: true,
+        reference: false,
+      });
+      auRawStage.appendChild(auRaw.getElement());
+      createdRefs.push(auRaw);
+
+      for (const shape of ['rectangle', 'pill', 'hexagon']) {
+        const { stage } = makeCard(auGrid, `ShapedAudio (${shape})`, shape);
+        const a = UI.createAudio(shape, {
+          src: silentAudioUrl,
+          controls: true,
+          dimensions: { width: 320, height: shape === 'hexagon' ? 86 : 68 },
+          fill: palette.surface,
+          stroke: { colors: shape === 'pill' ? palette.strokeGreen : palette.stroke, widths: 2 },
+          reference: false,
+        });
+        stage.appendChild(a.getElement());
+        createdRefs.push(a);
+      }
+
+      makeSubhead(sec, 'Canvas: Raw vs Shaped (rectangle, circle, hexagon) + DPR Crispness');
+      const cGrid = makeGrid(sec);
+
+      function drawSampleScene(canvasRef, label) {
+        const canvas = canvasRef.getCanvasElement();
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(120, Math.round(rect.width || canvas.width || 240));
+        const h = Math.max(100, Math.round(rect.height || canvas.height || 140));
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvasRef.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, isDark ? '#0f172a' : '#eff6ff');
+        grad.addColorStop(1, isDark ? '#1e3a8a' : '#dbeafe');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Crisp stroked ring & diagonal line
+        ctx.save();
+        ctx.shadowColor = 'rgba(37, 99, 235, 0.35)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${label} (${w}x${h})`, w / 2, h / 2);
+      }
+
+      const canvasRefs = [];
+      const { stage: cRawStage } = makeCard(cGrid, 'Raw Canvas (DPR crisp)', 'Raw');
+      const cRaw = UI.createCanvas('default', {
+        width: 260,
+        height: 150,
+        dimensions: { width: '100%', height: 150 },
+        reference: false,
+      });
+      cRawStage.appendChild(cRaw.getElement());
+      canvasRefs.push([cRaw, 'Raw']);
+      createdRefs.push(cRaw);
+
+      for (const spec of [
+        { shape: 'rectangle', w: 260, h: 150, color: palette.stroke },
+        { shape: 'circle', w: 180, h: 180, color: palette.strokeGreen },
+        { shape: 'hexagon', w: 240, h: 180, color: palette.strokeAccent },
+      ]) {
+        const { stage } = makeCard(cGrid, `ShapedCanvas (${spec.shape})`, spec.shape);
+        const c = UI.createCanvas(spec.shape, {
+          width: spec.w,
+          height: spec.h,
+          dimensions: { width: spec.w, height: spec.h },
+          fill: palette.surface,
+          stroke: { colors: spec.color, widths: 2 },
+          reference: false,
+        });
+        stage.appendChild(c.getElement());
+        canvasRefs.push([c, spec.shape]);
+        createdRefs.push(c);
+      }
+
+      const redrawBtn = document.createElement('button');
+      redrawBtn.type = 'button';
+      redrawBtn.className = 'audit-btn';
+      redrawBtn.id = 'btn-canvas-resize';
+      redrawBtn.textContent = 'Resize & Redraw Canvases';
+      redrawBtn.style.marginTop = '10px';
+      redrawBtn.addEventListener('click', () => {
+        for (const [ref, label] of canvasRefs) drawSampleScene(ref, label);
+      });
+      sec.appendChild(redrawBtn);
+
+      requestAnimationFrame(() => {
+        for (const [ref, label] of canvasRefs) drawSampleScene(ref, label);
+      });
+    }
+
+    // =========================================================================
+    // BATCH C — STATUS (Progress & Meter)
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === 'C') {
+      const sec = makeSection('batch-C', 'Batch C — Status (Progress & Meter)');
+
+      makeSubhead(sec, 'Progress: 0%, 50%, 100%, Indeterminate (Raw vs Shaped, Normal & 240px Tight)');
+      const pGrid = makeGrid(sec);
+
+      const { stage: pRawStage } = makeCard(pGrid, 'Raw <progress>', 'Raw', true);
+      for (const item of [
+        { label: '0%', val: 0, max: 100 },
+        { label: '50%', val: 50, max: 100 },
+        { label: '100%', val: 100, max: 100 },
+        { label: 'Indeterminate', val: null, max: 100 },
+      ]) {
+        const lbl = document.createElement('small');
+        lbl.textContent = item.label;
+        const p = UI.createProgress('default', { value: item.val, max: item.max, reference: false });
+        pRawStage.append(lbl, p.getElement());
+        createdRefs.push(p);
+      }
+
+      const { stage: pShapedStage } = makeCard(pGrid, 'ShapedProgress (rect & pill)', 'Shaped', true);
+      for (const item of [
+        { label: 'Rect 0%', shape: 'rectangle', val: 0 },
+        { label: 'Rect 50%', shape: 'rectangle', val: 50 },
+        { label: 'Pill 100%', shape: 'pill', val: 100 },
+        { label: 'Pill Indeterminate', shape: 'pill', val: null },
+      ]) {
+        const lbl = document.createElement('small');
+        lbl.textContent = item.label;
+        const p = UI.createProgress(item.shape, {
+          value: item.val,
+          max: 100,
+          dimensions: { width: '100%', height: 34 },
+          fill: palette.surfaceAlt,
+          stroke: { colors: item.shape === 'pill' ? palette.strokeAccent : palette.stroke, widths: 2 },
+          reference: false,
+        });
+        pShapedStage.append(lbl, p.getElement());
+        createdRefs.push(p);
+      }
+
+      const { stage: pTightStage } = makeCard(pGrid, 'Tight Container (240px)', '240px', true);
+      const tightPBox = document.createElement('div');
+      tightPBox.className = 'audit-tight';
+      tightPBox.style.display = 'flex';
+      tightPBox.style.flexDirection = 'column';
+      tightPBox.style.gap = '10px';
+      const tp1 = UI.createProgress('pill', {
+        value: 65,
+        max: 100,
+        dimensions: { width: 280, height: 32 },
+        fill: palette.surfaceAlt,
+        stroke: { colors: palette.stroke, widths: 2 },
+        reference: false,
+      });
+      const tp2 = UI.createProgress('hexagon', {
+        value: null,
+        max: 100,
+        dimensions: { width: 220, height: 36 },
+        fill: palette.surfaceAlt,
+        stroke: { colors: palette.strokeGreen, widths: 2 },
+        reference: false,
+      });
+      tightPBox.append(tp1.getElement(), tp2.getElement());
+      pTightStage.appendChild(tightPBox);
+      createdRefs.push(tp1, tp2);
+
+      makeSubhead(sec, 'Meter: Low/Critical, Suboptimum, Optimum, High (Raw vs Shaped, Normal & 240px Tight)');
+      const mGrid = makeGrid(sec);
+
+      const meterSamples = [
+        { label: 'Critical (0.15, optimum 0.9)', value: 0.15, min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.9 },
+        { label: 'Suboptimum (0.5, optimum 0.9)', value: 0.5, min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.9 },
+        { label: 'Optimum (0.85, optimum 0.9)', value: 0.85, min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.9 },
+        { label: 'High/Optimum Low (0.9, optimum 0.1)', value: 0.9, min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.1 },
+      ];
+
+      const { stage: mRawStage } = makeCard(mGrid, 'Raw <meter>', 'Raw', true);
+      for (const s of meterSamples) {
+        const lbl = document.createElement('small');
+        lbl.textContent = s.label;
+        const m = UI.createMeter('default', { ...s, reference: false });
+        mRawStage.append(lbl, m.getElement());
+        createdRefs.push(m);
+      }
+
+      const { stage: mShapedStage } = makeCard(mGrid, 'ShapedMeter (rect & pill)', 'Shaped', true);
+      for (const [idx, s] of meterSamples.entries()) {
+        const shape = idx % 2 === 0 ? 'rectangle' : 'pill';
+        const lbl = document.createElement('small');
+        lbl.textContent = `${shape}: ${s.label}`;
+        const m = UI.createMeter(shape, {
+          ...s,
+          dimensions: { width: '100%', height: 34 },
+          fill: palette.surfaceAlt,
+          stroke: { colors: palette.strokeMuted, widths: 2 },
+          reference: false,
+        });
+        mShapedStage.append(lbl, m.getElement());
+        createdRefs.push(m);
+      }
+
+      const { stage: mTightStage } = makeCard(mGrid, 'Tight Meter Container (240px)', '240px', true);
+      const tightMBox = document.createElement('div');
+      tightMBox.className = 'audit-tight';
+      tightMBox.style.display = 'flex';
+      tightMBox.style.flexDirection = 'column';
+      tightMBox.style.gap = '10px';
+      const tm1 = UI.createMeter('pill', {
+        value: 0.82,
+        min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.9,
+        dimensions: { width: 280, height: 32 },
+        fill: palette.surfaceAlt,
+        stroke: { colors: palette.strokeGreen, widths: 2 },
+        reference: false,
+      });
+      const tm2 = UI.createMeter('rectangle', {
+        value: 0.5,
+        min: 0, max: 1, low: 0.3, high: 0.7, optimum: 0.9,
+        dimensions: { width: 220, height: 32 },
+        fill: palette.surfaceAlt,
+        stroke: { colors: palette.stroke, widths: 2 },
+        reference: false,
+      });
+      tightMBox.append(tm1.getElement(), tm2.getElement());
+      mTightStage.appendChild(tightMBox);
+      createdRefs.push(tm1, tm2);
+    }
+
+    // =========================================================================
+    // BATCH D — LANDMARKS (Header, Nav, Main, Section, Footer)
+    // =========================================================================
+    if (activeBatch === 'ALL' || activeBatch === 'D') {
+      const sec = makeSection('batch-D', 'Batch D — Landmarks (Header, Nav, Main, Section, Footer)');
+
+      const buildNavLinks = () => {
+        const wrap = document.createElement('div');
+        wrap.className = 'audit-nav-links';
+        for (const label of ['Overview', 'Components', 'Shapes', 'Tokens', 'Docs', 'Changelog']) {
+          const a = document.createElement('a');
+          a.href = `#${label.toLowerCase()}`;
+          a.textContent = label;
+          a.addEventListener('click', (e) => e.preventDefault());
+          wrap.appendChild(a);
+        }
+        return wrap;
+      };
+
+      makeSubhead(sec, 'Raw Semantic Page Shell');
+      const rawShell = document.createElement('div');
+      rawShell.className = 'audit-shell';
+      rawShell.style.border = `1px solid ${palette.strokeMuted}`;
+      rawShell.style.borderRadius = '10px';
+      rawShell.style.padding = '12px';
+
+      const rHeader = UI.createHeader('default', { ariaLabel: 'Raw site header', reference: false });
+      const rHeaderBar = document.createElement('div');
+      rHeaderBar.className = 'audit-header-bar';
+      rHeaderBar.innerHTML = '<strong>Raw Header Brand</strong><span style="font-size:0.85rem;opacity:0.75;">v1.0 Semantic Shell</span>';
+      rHeader.append(rHeaderBar);
+
+      const rNav = UI.createNav('default', { ariaLabel: 'Raw primary nav', reference: false });
+      rNav.append(buildNavLinks());
+
+      const rMain = UI.createMain('default', { ariaLabel: 'Raw main content', reference: false });
+      const rSecGrid = document.createElement('div');
+      rSecGrid.className = 'audit-section-grid';
+      for (const title of ['Section Alpha', 'Section Beta']) {
+        const s = UI.createSection('default', { reference: false });
+        s.getElement().style.padding = '10px';
+        s.getElement().style.border = `1px solid ${palette.strokeMuted}`;
+        s.getElement().style.borderRadius = '8px';
+        s.append(`${title}: semantic raw <section> content wrapping cleanly at narrow phone widths.`);
+        rSecGrid.appendChild(s.getElement());
+        createdRefs.push(s);
+      }
+      rMain.append(rSecGrid);
+
+      const rFooter = UI.createFooter('default', { ariaLabel: 'Raw footer', reference: false });
+      const rFooterBar = document.createElement('div');
+      rFooterBar.className = 'audit-footer-bar';
+      rFooterBar.innerHTML = '<small>© 2026 Framework Audit</small><small>Links · Privacy · Status</small>';
+      rFooter.append(rFooterBar);
+
+      rawShell.append(rHeader.getElement(), rNav.getElement(), rMain.getElement(), rFooter.getElement());
+      sec.appendChild(rawShell);
+      createdRefs.push(rHeader, rNav, rMain, rFooter);
+
+      makeSubhead(sec, 'Shaped Semantic Page Shell (rectangle, pill, hexagon)');
+      const shapedShell = document.createElement('div');
+      shapedShell.className = 'audit-shell';
+
+      const sHeader = UI.createHeader('rectangle', {
+        ariaLabel: 'Shaped site header',
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surface,
+        stroke: { colors: palette.stroke, widths: 2 },
+        reference: false,
+      });
+      const sHeaderBar = document.createElement('div');
+      sHeaderBar.className = 'audit-header-bar';
+      sHeaderBar.innerHTML = '<strong>Shaped Header (rectangle)</strong><span class="audit-badge">Landmark</span>';
+      sHeader.append(sHeaderBar);
+
+      const sNav = UI.createNav('pill', {
+        ariaLabel: 'Shaped primary nav',
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surface,
+        stroke: { colors: palette.strokeGreen, widths: 2 },
+        reference: false,
+      });
+      sNav.append(buildNavLinks());
+
+      const sMain = UI.createMain('rectangle', {
+        ariaLabel: 'Shaped main content',
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surfaceAlt,
+        stroke: { colors: palette.strokeMuted, widths: 1.5 },
+        reference: false,
+      });
+      const sSecGrid = document.createElement('div');
+      sSecGrid.className = 'audit-section-grid';
+
+      const sSecRect = UI.createSection('rectangle', {
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surface,
+        stroke: { colors: palette.stroke, widths: 2 },
+        reference: false,
+      });
+      sSecRect.append('ShapedSection (rectangle): responsive content inside safe padding with zero clipping.');
+
+      const sSecHex = UI.createSection('hexagon', {
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surface,
+        stroke: { colors: palette.strokeAccent, widths: 2 },
+        reference: false,
+      });
+      sSecHex.append('ShapedSection (hexagon): angled sides keep inner text safely inset on desktop and 375px phone.');
+
+      sSecGrid.append(sSecRect.getElement(), sSecHex.getElement());
+      sMain.append(sSecGrid);
+
+      const sFooter = UI.createFooter('pill', {
+        ariaLabel: 'Shaped footer',
+        dimensions: { width: '100%', height: 'auto' },
+        fill: palette.surface,
+        stroke: { colors: palette.strokeMuted, widths: 2 },
+        reference: false,
+      });
+      const sFooterBar = document.createElement('div');
+      sFooterBar.className = 'audit-footer-bar';
+      sFooterBar.innerHTML = '<small>ShapedFooter (pill)</small><small>Terms · Security · Accessibility</small>';
+      sFooter.append(sFooterBar);
+
+      shapedShell.append(sHeader.getElement(), sNav.getElement(), sMain.getElement(), sFooter.getElement());
+      sec.appendChild(shapedShell);
+      createdRefs.push(sHeader, sNav, sMain, sSecRect, sSecHex, sFooter);
+    }
+
+    // Metrics helper for browser verification
+    window.__collectAuditMetrics = () => {
+      const overflowEls = [];
+      for (const el of document.querySelectorAll('.fw-dialog, .fw-accordion, .fw-accordion-host, .fw-video-host, .fw-audio-host, .fw-canvas-host, .fw-progress-host, .fw-meter-host, .fw-nav, .fw-header, .fw-main, .fw-section, .fw-footer, .audit-card')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.right > window.innerWidth + 1.5) {
+          overflowEls.push({
+            tag: el.tagName,
+            cls: el.className,
+            right: Math.round(r.right),
+            innerWidth: window.innerWidth,
+          });
+        }
+      }
+      return {
+        batch: activeBatch,
+        theme: isDark ? 'dark' : 'light',
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        hasHorizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        overflowEls,
+        errors: [...window.__auditErrors],
+      };
+    };
+
+    const statusEl = document.getElementById('audit-status');
+    const refreshStatus = () => {
+      const m = window.__collectAuditMetrics();
+      statusEl.textContent = `Batch ${m.batch} | Theme: ${m.theme} | Viewport: ${m.innerWidth}px | scrollWidth: ${m.scrollWidth}px | Overflow: ${m.hasHorizontalOverflow ? 'YES' : 'NO'} | Errors: ${m.errors.length}`;
+    };
+    setTimeout(refreshStatus, 250);
+    window.addEventListener('resize', refreshStatus);
+  </script>
+</body>
+</html>
